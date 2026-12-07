@@ -1,0 +1,4218 @@
+<!doctype html>
+<html lang="zh-CN" data-skin="stone">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>服务器管理控制台</title>
+<style>
+  :root{color-scheme:dark;--bg:#070b12;--card:rgba(22,32,48,.82);--line:rgba(120,170,255,.16);--fg:#e6edf6;--mut:#7f93ad;--acc:#59b0ff;--ok:#3ddc84;--warn:#f5b942;--bad:#ff5d5d}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(circle at 15% 0%,#12233a,#070b12 60%);color:var(--fg);font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;min-height:100vh}
+  a{color:var(--acc)}
+  .shell{display:flex;min-height:100vh}
+  /* 侧栏 */
+  aside{width:190px;flex:0 0 190px;border-right:1px solid var(--line);padding:18px 12px;background:rgba(10,16,26,.7);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px}
+  aside h1{font-size:13px;margin:0 0 12px;padding:0 8px;color:var(--fg);font-weight:600;line-height:1.5}
+  aside h1 small{display:block;font-size:10.5px;color:var(--mut);font-weight:400;margin-top:3px}
+  nav{display:flex;flex-direction:column;gap:2px}
+  nav button{text-align:left;background:transparent;border:0;color:var(--mut);font:inherit;font-size:12.5px;padding:8px 10px;border-radius:8px;cursor:pointer}
+  nav button:hover{background:rgba(89,176,255,.1);color:var(--fg)}
+  nav button.on{background:rgba(89,176,255,.16);color:var(--fg)}
+  .side-foot{margin-top:auto;font-size:10.5px;color:#5d7089;padding:0 8px;line-height:1.6}
+  /* 主区 */
+  main{flex:1;min-width:0;padding:18px 20px 90px}
+  header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  h2{margin:0;font-size:17px;font-weight:600}
+  h3{font-size:11.5px;color:var(--mut);letter-spacing:.5px;text-transform:uppercase;margin:0 0 10px;font-weight:500}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px;box-shadow:0 14px 30px rgba(0,0,0,.3)}
+  .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+  .stat{display:flex;gap:10px;flex-wrap:wrap}
+  .stat>div{flex:1;min-width:96px;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;padding:10px}
+  .stat b{display:block;font-size:17px}
+  .stat span{font-size:11px;color:var(--mut)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  button{font:inherit;font-size:12.5px;cursor:pointer;color:var(--fg);background:rgba(89,176,255,.14);border:1px solid rgba(89,176,255,.35);border-radius:9px;padding:7px 11px;transition:.15s}
+  button:hover{background:rgba(89,176,255,.24)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button.danger{background:rgba(255,93,93,.12);border-color:rgba(255,93,93,.4);color:#ffb3b3}
+  button.ghost{background:transparent}
+  select,input{font:inherit;font-size:12.5px;color:var(--fg);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:9px;padding:7px 9px}
+  .srv{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(120,170,255,.08);font-size:12.5px}
+  .srv:last-child{border-bottom:0}
+  .s{display:inline-flex;align-items:center;gap:6px;font-size:11.5px}
+  .s i{width:7px;height:7px;border-radius:50%;display:inline-block}
+  .s.ok i{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+  .s.bad i{background:var(--bad);box-shadow:0 0 8px var(--bad)}
+  .s.warn i{background:var(--warn)}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{text-align:left;padding:7px 8px;border-bottom:1px solid rgba(120,170,255,.08);white-space:nowrap}
+  th{color:var(--mut);font-weight:500;font-size:11px}
+  td.wrap{white-space:normal;word-break:break-all}
+  .tbl{max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+  pre{background:rgba(0,0,0,.42);border:1px solid var(--line);border-radius:10px;padding:11px;font-size:12px;line-height:1.55;white-space:pre-wrap;word-break:break-all;max-height:300px;overflow:auto;margin:0;color:#cfe3ff}
+  .muted{color:var(--mut);font-size:11.5px}
+  .hide{display:none!important}
+  /* 输出控制台 */
+  #dock{position:fixed;left:190px;right:0;bottom:0;background:rgba(8,12,20,.96);border-top:1px solid var(--line);backdrop-filter:blur(8px)}
+  #dock .bar{display:flex;align-items:center;gap:10px;padding:7px 14px;font-size:11.5px;color:var(--mut);cursor:pointer}
+  #dock pre{border:0;border-radius:0;max-height:240px;padding:0 14px 12px}
+  #dock.min pre{display:none}
+  .badge{font-size:10.5px;padding:2px 8px;border-radius:999px;background:rgba(61,220,132,.14);color:var(--ok)}
+  .err{color:var(--bad);font-size:12px;min-height:16px}
+  /* 登录 */
+  #login{max-width:370px;margin:9vh auto;padding:0 16px}
+  #login .card{padding:22px}
+  #login h2{text-align:center;margin-bottom:4px}
+  #login p{text-align:center;color:var(--mut);font-size:11.5px;margin:0 0 16px}
+  #login label{display:block;font-size:11px;color:var(--mut);margin:10px 0 5px}
+  #login input{width:100%}
+  #login button{width:100%;margin-top:14px;padding:9px}
+  @media (max-width:820px){
+    .shell{flex-direction:column}
+    aside{width:auto;flex:none;height:auto;position:static;flex-direction:row;overflow-x:auto;align-items:center}
+    aside h1,.side-foot{display:none}
+    nav{flex-direction:row}
+    nav button{white-space:nowrap}
+    #dock{left:0}
+    main{padding-bottom:120px}
+  }
+</style>
+<!--IOS21-START-->
+<style>
+/* ==========================================================================
+   iOS21 · 松石绿 × 沉金  设计系统
+   适用：落地页(80) + 运维控制台(8444)
+   原则：只覆盖样式层，不改 DOM 与 JS 逻辑；沿用原有变量名，
+        保证既有内联 style（var(--mut) / var(--line) 等）继续生效。
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* 松石绿主色阶 */
+  --tq-950: #041815;
+  --tq-900: #072420;
+  --tq-800: #0A332C;
+  --tq-700: #0E453B;
+  --tq-600: #12695A;
+  --tq-500: #16907B;
+  --tq-400: #24BFA5;
+  --tq-300: #5FE0C6;
+  --tq-200: #A6F0E0;
+  --tq-100: #D6FAF1;
+
+  /* 沉金辅色阶 */
+  --gd-900: #3A2E14;
+  --gd-700: #6B5423;
+  --gd-600: #8A6C2C;
+  --gd-500: #B08A3A;
+  --gd-400: #C9A54E;
+  --gd-300: #E0C378;
+  --gd-200: #EFDCAA;
+
+  /* 语义映射（沿用原变量名） */
+  --bg: #05100E;
+  --card: rgba(10, 40, 35, 0.55);
+  --line: rgba(95, 224, 198, 0.16);
+  --fg: #E8F5F1;
+  --mut: #7FA79D;
+  --acc: #24BFA5;
+  --ok: #3DE0A0;
+  --warn: #E0C378;
+  --bad: #FF6B6B;
+
+  /* 玻璃与光影 */
+  --glass-bg: rgba(12, 46, 40, 0.42);
+  --glass-brd: rgba(166, 240, 224, 0.14);
+  --glass-hi: rgba(255, 255, 255, 0.07);
+  --glow-tq: rgba(36, 191, 165, 0.45);
+  --glow-gd: rgba(201, 165, 78, 0.35);
+
+  /* 圆角 */
+  --r-xs: 10px;
+  --r-sm: 14px;
+  --r-md: 20px;
+  --r-lg: 26px;
+  --r-xl: 34px;
+
+  /* iOS 弹性缓动 */
+  --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 0.18s;
+  --dur: 0.34s;
+  --dur-slow: 0.6s;
+}
+
+/* ---------- 1. 流动光影背景 ----------
+   坑：给 body 设 position:relative 会让 fixed 伪元素以 body 为包含块，
+   长页面下极光只覆盖上半屏、出现色带断层。
+   解法：body 保持 static，光影用独立 fixed 元素 .ios-aurora / .ios-grain
+   （由 motion.js 注入到 body 首位），包含块=视口，铺满且滚动不动。 */
+html { background: #05100E; }
+
+body {
+  background-color: transparent !important;
+  background-image: none !important;
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+    "PingFang SC", "Microsoft YaHei", system-ui, sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: 0.01em;
+  overflow-x: hidden;
+}
+
+/* body 原有伪元素不再承担光影 */
+body::before, body::after { content: none !important; }
+
+.ios-aurora {
+  position: fixed;
+  inset: -30%;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(46% 40% at 18% 22%, rgba(22, 144, 123, 0.55), transparent 62%),
+    radial-gradient(40% 36% at 82% 16%, rgba(36, 191, 165, 0.34), transparent 64%),
+    radial-gradient(50% 44% at 68% 86%, rgba(176, 138, 58, 0.26), transparent 66%),
+    radial-gradient(42% 38% at 26% 78%, rgba(14, 69, 59, 0.6), transparent 68%);
+  filter: blur(46px) saturate(1.15);
+  animation: auroraDrift 26s var(--ease-ios) infinite alternate;
+}
+
+.ios-grain {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+}
+
+@keyframes auroraDrift {
+  0%   { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+  33%  { transform: translate3d(3%, -2.5%, 0) scale(1.07) rotate(1.5deg); }
+  66%  { transform: translate3d(-2.5%, 3%, 0) scale(1.04) rotate(-1.2deg); }
+  100% { transform: translate3d(2%, 2%, 0) scale(1.09) rotate(0.8deg); }
+}
+
+/* 内容层保持在光影之上（光影为负 z-index，无需强抬内容） */
+
+/* ---------- 2. 玻璃卡片 ---------- */
+.card {
+  background: var(--glass-bg) !important;
+  border: 1px solid var(--glass-brd) !important;
+  border-radius: var(--r-md) !important;
+  backdrop-filter: blur(28px) saturate(1.6);
+  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+  box-shadow:
+    0 1px 0 var(--glass-hi) inset,
+    0 18px 44px -18px rgba(0, 0, 0, 0.6),
+    0 0 0 0.5px rgba(95, 224, 198, 0.06);
+  transition:
+    transform var(--dur) var(--ease-ios),
+    box-shadow var(--dur) var(--ease-ios),
+    border-color var(--dur) var(--ease-ios);
+  position: relative;
+  overflow: hidden;
+  animation: cardRise var(--dur-slow) var(--ease-out) both;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: -60%;
+  width: 60%; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(166, 240, 224, 0.7), rgba(224, 195, 120, 0.5), transparent);
+  animation: sheenSweep 7s var(--ease-ios) infinite;
+  pointer-events: none;
+}
+
+.card:hover {
+  border-color: rgba(95, 224, 198, 0.3) !important;
+  box-shadow:
+    0 1px 0 var(--glass-hi) inset,
+    0 26px 60px -20px rgba(0, 0, 0, 0.7),
+    0 0 30px -8px var(--glow-tq);
+  transform: translateY(-2px);
+}
+
+@keyframes sheenSweep {
+  0%, 62% { left: -60%; opacity: 0; }
+  70%     { opacity: 1; }
+  100%    { left: 120%; opacity: 0; }
+}
+
+@keyframes cardRise {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.grid > .card:nth-child(1) { animation-delay: 0.02s; }
+.grid > .card:nth-child(2) { animation-delay: 0.09s; }
+.grid > .card:nth-child(3) { animation-delay: 0.16s; }
+.grid > .card:nth-child(4) { animation-delay: 0.23s; }
+
+/* ---------- 3. 标题与文字 ---------- */
+h1, h2 { letter-spacing: -0.015em !important; font-weight: 650 !important; }
+
+.card h2, .card h3, h3 {
+  color: var(--tq-200) !important;
+  letter-spacing: 0.08em !important;
+  font-weight: 600 !important;
+}
+
+.wrap > header h1,
+#login h2,
+.gate-card h2 {
+  background: linear-gradient(102deg, var(--tq-200) 0%, var(--tq-300) 38%, var(--gd-300) 88%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent !important;
+  background-size: 200% 100%;
+  animation: titleShimmer 9s var(--ease-ios) infinite alternate;
+}
+
+@keyframes titleShimmer {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+
+.wrap > header h1 small { -webkit-text-fill-color: var(--mut); color: var(--mut) !important; }
+
+a { color: var(--tq-300) !important; transition: color var(--dur-fast) var(--ease-ios); }
+a:hover { color: var(--gd-300) !important; }
+
+::selection { background: rgba(36, 191, 165, 0.34); color: #fff; }
+
+/* ---------- 4. 按钮 ---------- */
+button {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-sm) !important;
+  background: linear-gradient(160deg, rgba(36, 191, 165, 0.2), rgba(22, 144, 123, 0.12)) !important;
+  border: 1px solid rgba(95, 224, 198, 0.28) !important;
+  color: var(--fg) !important;
+  font-weight: 520 !important;
+  letter-spacing: 0.01em;
+  backdrop-filter: blur(10px);
+  transition:
+    transform var(--dur-fast) var(--ease-spring),
+    background var(--dur) var(--ease-ios),
+    border-color var(--dur) var(--ease-ios),
+    box-shadow var(--dur) var(--ease-ios) !important;
+}
+
+button:hover:not(:disabled) {
+  background: linear-gradient(160deg, rgba(36, 191, 165, 0.34), rgba(22, 144, 123, 0.2)) !important;
+  border-color: rgba(166, 240, 224, 0.5) !important;
+  box-shadow: 0 0 22px -6px var(--glow-tq), 0 1px 0 var(--glass-hi) inset;
+  transform: translateY(-1px);
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.955) !important;
+  transition-duration: 0.08s !important;
+}
+
+button:focus-visible { outline: 2px solid var(--tq-300); outline-offset: 2px; }
+
+button.primary, #loginBtn {
+  background: linear-gradient(135deg, var(--tq-600) 0%, var(--tq-500) 52%, var(--gd-600) 130%) !important;
+  border: 1px solid rgba(224, 195, 120, 0.42) !important;
+  border-radius: var(--r-md) !important;
+  font-weight: 600 !important;
+  box-shadow: 0 10px 26px -12px var(--glow-tq), 0 1px 0 rgba(255, 255, 255, 0.12) inset;
+}
+
+button.primary::after, #loginBtn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, 0.28) 48%, transparent 62%);
+  transform: translateX(-120%);
+  animation: btnSheen 4.5s var(--ease-ios) infinite;
+  pointer-events: none;
+}
+
+@keyframes btnSheen {
+  0%, 70% { transform: translateX(-120%); }
+  100%    { transform: translateX(120%); }
+}
+
+button.danger {
+  background: linear-gradient(160deg, rgba(255, 107, 107, 0.18), rgba(160, 40, 40, 0.12)) !important;
+  border-color: rgba(255, 107, 107, 0.42) !important;
+  color: #FFC2C2 !important;
+}
+button.danger:hover:not(:disabled) {
+  box-shadow: 0 0 22px -6px rgba(255, 107, 107, 0.5) !important;
+  border-color: rgba(255, 140, 140, 0.65) !important;
+}
+
+button.ghost { background: transparent !important; border-color: transparent !important; }
+button.ghost:hover:not(:disabled) { background: rgba(36, 191, 165, 0.12) !important; }
+button:disabled { opacity: 0.4 !important; filter: saturate(0.5); }
+
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(166, 240, 224, 0.5), transparent 70%);
+  transform: scale(0);
+  animation: rippleOut 0.62s var(--ease-out) forwards;
+  pointer-events: none;
+}
+@keyframes rippleOut { to { transform: scale(2.6); opacity: 0; } }
+
+/* ---------- 5. 表单 ---------- */
+input, select, textarea,
+.field input, .field textarea {
+  background: rgba(4, 24, 21, 0.5) !important;
+  border: 1px solid rgba(95, 224, 198, 0.18) !important;
+  border-radius: var(--r-sm) !important;
+  color: var(--fg) !important;
+  transition:
+    border-color var(--dur) var(--ease-ios),
+    box-shadow var(--dur) var(--ease-ios),
+    background var(--dur) var(--ease-ios) !important;
+  box-shadow: 0 2px 8px -4px rgba(0, 0, 0, 0.5) inset;
+}
+
+input:focus, select:focus, textarea:focus,
+.field input:focus, .field textarea:focus {
+  outline: none !important;
+  border-color: rgba(95, 224, 198, 0.62) !important;
+  background: rgba(6, 32, 28, 0.66) !important;
+  box-shadow: 0 0 0 3.5px rgba(36, 191, 165, 0.16), 0 0 24px -8px var(--glow-tq) !important;
+}
+
+input::placeholder { color: rgba(127, 167, 157, 0.6); }
+label, .field label { color: var(--mut) !important; letter-spacing: 0.03em; }
+
+/* ---------- 6. 状态点 / 徽章 ---------- */
+.s.ok i, .dot {
+  background: var(--ok) !important;
+  box-shadow: 0 0 10px var(--ok), 0 0 20px -4px var(--ok) !important;
+  animation: pulseGlow 2.4s var(--ease-ios) infinite !important;
+}
+.s.bad i {
+  background: var(--bad) !important;
+  box-shadow: 0 0 10px var(--bad) !important;
+  animation: pulseGlow 1.3s var(--ease-ios) infinite !important;
+}
+.s.warn i { background: var(--warn) !important; box-shadow: 0 0 10px var(--warn) !important; }
+
+@keyframes pulseGlow {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.5; transform: scale(0.86); }
+}
+
+.badge, .pill, .tag {
+  border-radius: 999px !important;
+  backdrop-filter: blur(12px);
+  transition: all var(--dur) var(--ease-ios) !important;
+}
+.badge {
+  background: rgba(61, 224, 160, 0.16) !important;
+  border: 1px solid rgba(61, 224, 160, 0.28);
+  color: var(--ok) !important;
+}
+.pill {
+  background: rgba(10, 40, 35, 0.5) !important;
+  border: 1px solid var(--glass-brd) !important;
+}
+.tag.ok { background: rgba(61, 224, 160, 0.16) !important; color: var(--ok) !important; }
+.tag.alt { background: rgba(201, 165, 78, 0.18) !important; color: var(--gd-300) !important; }
+
+/* ---------- 7. 数据块 / 表格 ---------- */
+.stat > div, .stat div {
+  background: rgba(6, 32, 28, 0.42) !important;
+  border: 1px solid var(--glass-brd) !important;
+  border-radius: var(--r-sm) !important;
+  transition: all var(--dur) var(--ease-ios) !important;
+  position: relative;
+  overflow: hidden;
+}
+.stat > div:hover, .stat div:hover {
+  border-color: rgba(95, 224, 198, 0.34) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 0 24px -10px var(--glow-tq);
+}
+.stat b {
+  background: linear-gradient(120deg, var(--tq-200), var(--gd-300));
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-variant-numeric: tabular-nums;
+}
+
+.srv { border-bottom-color: rgba(95, 224, 198, 0.09) !important; transition: background var(--dur-fast) var(--ease-ios); }
+.srv:hover { background: rgba(36, 191, 165, 0.06); border-radius: var(--r-xs); }
+
+th { color: var(--tq-200) !important; }
+th, td { border-bottom-color: rgba(95, 224, 198, 0.09) !important; }
+table tr { transition: background var(--dur-fast) var(--ease-ios); }
+tbody tr:hover { background: rgba(36, 191, 165, 0.055); }
+
+.tbl {
+  border-color: var(--glass-brd) !important;
+  border-radius: var(--r-sm) !important;
+  background: rgba(4, 24, 21, 0.3);
+}
+
+pre {
+  background: rgba(3, 16, 14, 0.62) !important;
+  border: 1px solid rgba(95, 224, 198, 0.12) !important;
+  border-radius: var(--r-sm) !important;
+  color: #BFEBE0 !important;
+  font-family: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, monospace !important;
+}
+
+.muted { color: var(--mut) !important; }
+
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(36, 191, 165, 0.4), rgba(176, 138, 58, 0.3));
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(36, 191, 165, 0.7), rgba(201, 165, 78, 0.5));
+  background-clip: padding-box;
+}
+
+/* ---------- 8. 动画工具类 ---------- */
+.fade-in { animation: fadeIn var(--dur) var(--ease-out) both; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.fade-out { animation: fadeOut var(--dur) var(--ease-ios) both; }
+@keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+
+.slide-up { animation: slideUp var(--dur) var(--ease-out) both; }
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.pop-in { animation: popIn 0.46s var(--ease-spring) both; }
+@keyframes popIn {
+  0%   { opacity: 0; transform: scale(0.9) translateY(12px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.pop-out { animation: popOut 0.26s var(--ease-ios) both; }
+@keyframes popOut { to { opacity: 0; transform: scale(0.94) translateY(8px); } }
+
+.pane-enter { animation: paneEnter 0.42s var(--ease-out) both; }
+@keyframes paneEnter {
+  from { opacity: 0; transform: translateY(18px) scale(0.99); filter: blur(3px); }
+  to   { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+.pane-leave { animation: paneLeave 0.2s var(--ease-ios) both; }
+@keyframes paneLeave {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(-10px); }
+}
+
+.form-swap { animation: formSwap 0.38s var(--ease-out) both; }
+@keyframes formSwap {
+  from { opacity: 0; transform: translateX(14px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.shake { animation: shake 0.42s var(--ease-ios); }
+@keyframes shake {
+  10%, 90% { transform: translateX(-2px); }
+  20%, 80% { transform: translateX(4px); }
+  30%, 50%, 70% { transform: translateX(-7px); }
+  40%, 60% { transform: translateX(7px); }
+}
+
+.skeleton {
+  background: linear-gradient(90deg,
+    rgba(95, 224, 198, 0.05) 25%,
+    rgba(95, 224, 198, 0.13) 37%,
+    rgba(95, 224, 198, 0.05) 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.5s var(--ease-ios) infinite;
+  border-radius: var(--r-xs);
+  color: transparent !important;
+}
+@keyframes shimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.num-pop { animation: numPop 0.4s var(--ease-spring); }
+@keyframes numPop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.14); }
+  100% { transform: scale(1); }
+}
+
+/* ---------- 9. 登录成功过场 ---------- */
+.login-success-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 50%, rgba(22, 144, 123, 0.42), rgba(5, 16, 14, 0.92) 70%);
+  animation: veilIn 0.3s var(--ease-out) both;
+}
+.login-success-veil.out { animation: veilOut 0.5s var(--ease-ios) both; }
+@keyframes veilIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes veilOut { to { opacity: 0; } }
+
+.login-success-ring {
+  width: 108px; height: 108px;
+  border-radius: 50%;
+  border: 2.5px solid var(--tq-300);
+  box-shadow: 0 0 44px var(--glow-tq), 0 0 90px -10px var(--glow-gd);
+  display: flex; align-items: center; justify-content: center;
+  animation: ringPop 0.72s var(--ease-spring) both;
+}
+@keyframes ringPop {
+  0%   { transform: scale(0.4); opacity: 0; }
+  60%  { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.login-success-ring svg { width: 52px; height: 52px; }
+.login-success-ring path {
+  stroke: var(--tq-200);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+  animation: checkDraw 0.5s var(--ease-out) 0.24s forwards;
+}
+@keyframes checkDraw { to { stroke-dashoffset: 0; } }
+
+.login-success-text {
+  position: absolute;
+  margin-top: 172px;
+  font-size: 14px;
+  letter-spacing: 0.14em;
+  color: var(--tq-200);
+  animation: fadeIn 0.4s var(--ease-out) 0.34s both;
+}
+
+/* ---------- 10. Toast ---------- */
+.ios-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 40px;
+  transform: translateX(-50%);
+  z-index: 9998;
+  padding: 12px 22px;
+  border-radius: 999px;
+  background: rgba(10, 46, 40, 0.86);
+  border: 1px solid rgba(95, 224, 198, 0.28);
+  backdrop-filter: blur(24px) saturate(1.6);
+  color: var(--fg);
+  font-size: 13px;
+  box-shadow: 0 18px 44px -16px rgba(0, 0, 0, 0.7), 0 0 30px -12px var(--glow-tq);
+  animation: toastIn 0.44s var(--ease-spring) both;
+  pointer-events: none;
+  max-width: 86vw;
+}
+.ios-toast.out { animation: toastOut 0.3s var(--ease-ios) both; }
+.ios-toast.bad {
+  border-color: rgba(255, 107, 107, 0.45);
+  box-shadow: 0 18px 44px -16px rgba(0,0,0,.7), 0 0 30px -12px rgba(255,107,107,.4);
+}
+.ios-toast.gold {
+  border-color: rgba(224, 195, 120, 0.45);
+  box-shadow: 0 18px 44px -16px rgba(0,0,0,.7), 0 0 30px -12px var(--glow-gd);
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translate(-50%, 24px) scale(0.9); }
+  to   { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+@keyframes toastOut {
+  to { opacity: 0; transform: translate(-50%, 16px) scale(0.94); }
+}
+
+/* ---------- 11. 无障碍：尊重减弱动效 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  body::before { animation: none !important; }
+}
+/* ==========================================================================
+   运维控制台(8444) 专属 iOS21 样式：侧栏、tab 切换、输出面板、登录页
+   ========================================================================== */
+
+/* ---------- 侧栏：iOS21 悬浮玻璃导航 ---------- */
+aside {
+  background: rgba(6, 28, 24, 0.62) !important;
+  border-right: 1px solid rgba(95, 224, 198, 0.12) !important;
+  backdrop-filter: blur(30px) saturate(1.6);
+  -webkit-backdrop-filter: blur(30px) saturate(1.6);
+  padding: 20px 12px !important;
+  box-shadow: 1px 0 40px -20px rgba(0,0,0,.8);
+}
+
+aside h1 {
+  background: linear-gradient(102deg, var(--tq-200), var(--gd-300));
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-size: 13.5px !important;
+}
+aside h1 small { -webkit-text-fill-color: var(--mut); color: var(--mut) !important; }
+
+nav { gap: 3px !important; }
+
+nav button {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  color: var(--mut) !important;
+  border-radius: var(--r-sm) !important;
+  padding: 9px 12px !important;
+  position: relative;
+  overflow: hidden;
+  transition:
+    background 0.28s var(--ease-ios),
+    color 0.28s var(--ease-ios),
+    transform 0.24s var(--ease-spring),
+    border-color 0.28s var(--ease-ios) !important;
+  box-shadow: none !important;
+}
+nav button::after { display: none !important; }
+
+nav button:hover {
+  background: rgba(36, 191, 165, 0.12) !important;
+  color: var(--tq-100) !important;
+  transform: translateX(3px) !important;
+  box-shadow: none !important;
+}
+
+nav button.on {
+  background: linear-gradient(120deg, rgba(36, 191, 165, 0.26), rgba(176, 138, 58, 0.14)) !important;
+  color: var(--tq-100) !important;
+  border-color: rgba(95, 224, 198, 0.28) !important;
+  box-shadow: 0 4px 16px -8px var(--glow-tq), 0 1px 0 rgba(255,255,255,.08) inset !important;
+  transform: none !important;
+}
+
+/* 选中项左侧的沉金指示条 */
+nav button.on::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 22%; bottom: 22%;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(180deg, var(--tq-300), var(--gd-400));
+  box-shadow: 0 0 10px var(--glow-tq);
+  animation: indicatorIn 0.4s var(--ease-spring) both;
+}
+@keyframes indicatorIn {
+  from { transform: scaleY(0); opacity: 0; }
+  to   { transform: scaleY(1); opacity: 1; }
+}
+
+.side-foot { color: #5F837A !important; }
+.side-foot button { color: var(--tq-300) !important; }
+
+/* ---------- 主区标题 ---------- */
+main { padding: 20px 22px 96px !important; }
+header h2 { animation: titleIn 0.4s var(--ease-out) both; }
+@keyframes titleIn {
+  from { opacity: 0; transform: translateX(-10px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* ---------- 输出面板：底部抽屉 ---------- */
+#dock {
+  background: rgba(4, 22, 19, 0.94) !important;
+  border-top: 1px solid rgba(95, 224, 198, 0.16) !important;
+  backdrop-filter: blur(30px) saturate(1.6);
+  -webkit-backdrop-filter: blur(30px) saturate(1.6);
+  box-shadow: 0 -20px 50px -24px rgba(0,0,0,.85);
+  animation: dockSlide 0.4s var(--ease-out) both;
+}
+/* 折叠态只留一条细栏。dock 是 fixed 悬浮层，滚动到页面中部时会横穿内容，
+   这是原设计固有行为；这里把折叠栏做薄、做成不透明胶囊条，降低视觉干扰。 */
+#dock.min {
+  background: rgba(4, 22, 19, 0.97) !important;
+  box-shadow: 0 -8px 24px -16px rgba(0,0,0,.9) !important;
+  border-top-color: rgba(95, 224, 198, 0.22) !important;
+}
+#dock.min .bar { padding: 5px 14px !important; font-size: 11px !important; }
+/* 主区底部预留，保证滚到最底时内容不被折叠栏压住 */
+main { padding-bottom: 56px !important; }
+@media (max-width: 820px) { main { padding-bottom: 64px !important; } }
+@keyframes dockSlide {
+  from { transform: translateY(100%); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+#dock .bar { color: var(--mut) !important; transition: background 0.24s var(--ease-ios); }
+#dock .bar:hover { background: rgba(36, 191, 165, 0.08); }
+#dock pre { background: transparent !important; border: 0 !important; }
+
+/* ---------- 登录页 ---------- */
+#login { animation: fadeIn 0.5s var(--ease-out) both; }
+#login .card {
+  border-radius: var(--r-xl) !important;
+  padding: 30px !important;
+  background: rgba(10, 44, 38, 0.66) !important;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.1) inset,
+    0 40px 90px -24px rgba(0,0,0,.8),
+    0 0 70px -30px var(--glow-tq) !important;
+  animation: sheetRise 0.6s var(--ease-spring) both;
+}
+@keyframes sheetRise {
+  0%   { opacity: 0; transform: translateY(40px) scale(0.94); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+#login p { color: var(--mut) !important; }
+#login label { color: var(--mut) !important; margin: 12px 0 6px !important; }
+#login input { padding: 11px 13px !important; }
+#login button { margin-top: 18px !important; padding: 12px !important; }
+.err { color: var(--bad) !important; }
+
+/* ---------- 运维中心子面板切换 ---------- */
+button[data-ops] {
+  border-radius: 999px !important;
+  padding: 7px 15px !important;
+  font-size: 12px !important;
+  background: rgba(6, 32, 28, 0.5) !important;
+  border-color: rgba(95, 224, 198, 0.16) !important;
+  color: var(--mut) !important;
+}
+button[data-ops]:hover {
+  color: var(--tq-100) !important;
+  transform: translateY(-1px) !important;
+}
+button[data-ops].on {
+  background: linear-gradient(130deg, rgba(36, 191, 165, 0.32), rgba(176, 138, 58, 0.18)) !important;
+  border-color: rgba(166, 240, 224, 0.44) !important;
+  color: var(--tq-100) !important;
+  box-shadow: 0 4px 16px -8px var(--glow-tq) !important;
+}
+
+.ops-pane { animation: paneEnter 0.42s var(--ease-out) both; }
+
+/* ---------- 服务矩阵 ---------- */
+#o-services .srv, #svcRows .srv {
+  padding: 9px 4px !important;
+  border-radius: var(--r-xs);
+}
+
+/* ---------- 拉闸卡片：警戒金 ---------- */
+#maintCard {
+  border-color: rgba(224, 195, 120, 0.4) !important;
+  background: linear-gradient(150deg, rgba(58, 46, 20, 0.4), rgba(12, 46, 40, 0.5)) !important;
+}
+#maintCard::before {
+  background: linear-gradient(90deg, transparent, rgba(239, 220, 170, 0.9), transparent) !important;
+}
+
+/* ---------- 服务启停卡片：警示红 ---------- */
+#svcCard {
+  border-color: rgba(255, 107, 107, 0.32) !important;
+  background: linear-gradient(150deg, rgba(60, 20, 20, 0.32), rgba(12, 46, 40, 0.5)) !important;
+}
+
+/* ---------- 表格容器 ---------- */
+.tbl { background: rgba(4, 24, 21, 0.34) !important; }
+
+/* ---------- 移动端 ---------- */
+@media (max-width: 820px) {
+  aside {
+    background: rgba(6, 28, 24, 0.86) !important;
+    border-right: 0 !important;
+    border-bottom: 1px solid rgba(95, 224, 198, 0.14) !important;
+    padding: 10px 12px !important;
+  }
+  nav button:hover { transform: none !important; }
+  nav button.on::before { display: none; }
+  main { padding: 16px 14px 120px !important; }
+}
+</style>
+<!--IOS21-END-->
+<!--STONE-FONT-START-->
+<style id="stone-font">@import url('/admin/fonts/lxgwwenkai-regular.css');</style>
+<!--STONE-FONT-END-->
+<!--STONE-START-->
+<style id="skin-stone">
+/* STONE · 靛石绿 × 暗金 哑光矿石皮肤（2026-12-06 v3）
+   作用域 html[data-skin=stone]：只覆盖样式层，不改 DOM 与 JS 逻辑。
+   iOS21 那层原样保留 —— 去掉 data-skin 或加 ?theme=ios21 即刻回退。
+   注意：iOS21 的规则大量使用 !important，因此这里的外观声明一律 !important，
+   靠特异性而非优先级博弈，确保哑光配色真正落地。 */
+html[data-skin="stone"] {
+  --bg:#0A100F; --card:#16211F; --line:rgba(188,156,82,.14);
+  --fg:#E7EFEC; --mut:#8FA69E; --acc:#BA9A50;
+  --ok:#4F8A6D; --warn:#B08A3C; --bad:#A45B4E;
+  --tq-950:#0A100F; --tq-900:#0E1615; --tq-800:#121B19; --tq-700:#16211F;
+  --tq-600:#1C2A27; --tq-500:#243733; --tq-400:#325049; --tq-300:#46675E;
+  --tq-200:#6A8C82; --tq-100:#9AB2AA;
+  --gd-900:#3B2F0F; --gd-700:#7A6124; --gd-600:#9C7E35; --gd-500:#BA9A50;
+  --gd-400:#D4B97B; --gd-300:#EADBB0; --gd-200:#EFE1BE;
+  --glass-bg:rgba(22,33,31,.94); --glass-brd:rgba(188,156,82,.16); --glass-hi:rgba(255,255,255,.02);
+  --glow-tq:rgba(0,0,0,0); --glow-gd:rgba(0,0,0,0);
+  --r-xs:6px; --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:20px;
+  --ease-ios:cubic-bezier(.22,.61,.36,1); --ease-spring:cubic-bezier(.22,.61,.36,1); --ease-out:cubic-bezier(.4,0,.2,1);
+  --dur-fast:.16s; --dur:.24s; --dur-slow:.36s;
+}
+/* ---------- 0. 页面底与矿物肌理 ---------- */
+html[data-skin="stone"] body{
+  background-color:#0A100F !important;
+  background-image:none !important;
+  color:var(--fg) !important;
+  letter-spacing:0 !important;
+}
+html[data-skin="stone"] .ios-aurora{display:none !important;}
+html[data-skin="stone"] .ios-grain{
+  position:fixed !important;inset:0 !important;z-index:-1 !important;pointer-events:none !important;
+  opacity:.03 !important;mix-blend-mode:overlay !important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E") !important;
+}
+html[data-skin="stone"] ::selection{background:rgba(188,156,82,.28) !important;color:#F4E9CF !important;}
+/* ---------- 1. 卡片：哑光面板 + 暗金发丝边 ---------- */
+html[data-skin="stone"] .card{
+  background:linear-gradient(180deg,rgba(28,42,39,.94),rgba(20,31,28,.96)) !important;
+  border:1px solid rgba(188,156,82,.14) !important;
+  border-radius:12px !important;
+  box-shadow:0 8px 24px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.02) !important;
+  backdrop-filter:none !important;-webkit-backdrop-filter:none !important;
+}
+html[data-skin="stone"] .card::before{display:none !important;}
+html[data-skin="stone"] .card:hover{
+  transform:translateY(-1px) !important;
+  border-color:rgba(188,156,82,.28) !important;
+  box-shadow:0 10px 28px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.03) !important;
+}
+@keyframes stoneRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+html[data-skin="stone"] .grid > .card:nth-child(1){animation:stoneRise .36s cubic-bezier(.22,.61,.36,1) both !important;}
+html[data-skin="stone"] .grid > .card:nth-child(2){animation:stoneRise .36s cubic-bezier(.22,.61,.36,1) .04s both !important;}
+html[data-skin="stone"] .grid > .card:nth-child(3){animation:stoneRise .36s cubic-bezier(.22,.61,.36,1) .08s both !important;}
+html[data-skin="stone"] .grid > .card:nth-child(4){animation:stoneRise .36s cubic-bezier(.22,.61,.36,1) .12s both !important;}
+/* ---------- 2. 标题与文字 ---------- */
+html[data-skin="stone"] h1,html[data-skin="stone"] h2{
+  background:none !important;-webkit-background-clip:border-box !important;background-clip:border-box !important;
+  color:var(--fg) !important;animation:none !important;text-shadow:none !important;
+}
+html[data-skin="stone"] .card h2,html[data-skin="stone"] .card h3,html[data-skin="stone"] h3{
+  color:#9AB2AA !important;letter-spacing:.14em !important;font-weight:500 !important;
+}
+html[data-skin="stone"] a{color:var(--acc) !important;text-decoration:none !important;}
+html[data-skin="stone"] a:hover{color:#D4B97B !important;}
+/* ---------- 3. 按钮 ---------- */
+html[data-skin="stone"] button{
+  background:#1C2A27 !important;border:1px solid rgba(188,156,82,.16) !important;border-radius:8px !important;
+  color:var(--fg) !important;box-shadow:none !important;position:relative !important;overflow:hidden !important;
+  transition:background .16s cubic-bezier(.22,.61,.36,1),border-color .16s,transform .16s !important;
+}
+html[data-skin="stone"] button:hover:not(:disabled){background:#243733 !important;border-color:rgba(188,156,82,.38) !important;transform:translateY(-1px) !important;}
+html[data-skin="stone"] button:active:not(:disabled){transform:translateY(0) !important;}
+html[data-skin="stone"] button:focus-visible{outline:2px solid rgba(188,156,82,.55) !important;outline-offset:2px !important;box-shadow:none !important;}
+html[data-skin="stone"] button.primary,html[data-skin="stone"] #loginBtn{
+  background:linear-gradient(180deg,rgba(188,156,82,.20),rgba(188,156,82,.07)) !important;
+  border-color:rgba(188,156,82,.45) !important;color:#EADBB0 !important;
+}
+html[data-skin="stone"] button.primary::after,html[data-skin="stone"] #loginBtn::after{display:none !important;}
+html[data-skin="stone"] button.danger{background:rgba(164,91,78,.10) !important;border-color:rgba(164,91,78,.45) !important;color:#E3AFA5 !important;}
+html[data-skin="stone"] button.danger:hover:not(:disabled){background:rgba(164,91,78,.18) !important;}
+html[data-skin="stone"] button.ghost{background:transparent !important;border-color:rgba(188,156,82,.12) !important;color:var(--mut) !important;}
+html[data-skin="stone"] button.ghost:hover:not(:disabled){background:rgba(188,156,82,.08) !important;border-color:rgba(188,156,82,.28) !important;color:var(--fg) !important;}
+html[data-skin="stone"] button:disabled{opacity:.45 !important;}
+html[data-skin="stone"] .ripple{display:none !important;}
+/* ---------- 4. 表单 ---------- */
+html[data-skin="stone"] input,html[data-skin="stone"] select,html[data-skin="stone"] textarea{
+  background:#243733 !important;border:1px solid rgba(188,156,82,.14) !important;border-radius:8px !important;color:var(--fg) !important;
+}
+html[data-skin="stone"] input:focus,html[data-skin="stone"] select:focus,html[data-skin="stone"] textarea:focus{
+  border-color:rgba(188,156,82,.55) !important;box-shadow:0 0 0 3px rgba(188,156,82,.12) !important;outline:none !important;
+}
+html[data-skin="stone"] input::placeholder{color:#5C6F6A !important;}
+html[data-skin="stone"] label,html[data-skin="stone"] .field label{color:var(--mut) !important;}
+/* ---------- 5. 状态点与徽章 ---------- */
+html[data-skin="stone"] .s.ok i{background:var(--ok) !important;box-shadow:none !important;}
+html[data-skin="stone"] .s.bad i{background:var(--bad) !important;box-shadow:none !important;}
+html[data-skin="stone"] .s.warn i{background:var(--warn) !important;}
+html[data-skin="stone"] .dot{box-shadow:none !important;}
+html[data-skin="stone"] .badge,html[data-skin="stone"] .pill,html[data-skin="stone"] .tag{
+  background:rgba(70,103,94,.16) !important;border:1px solid rgba(188,156,82,.12) !important;
+  color:#C4D4CE !important;border-radius:999px !important;
+}
+html[data-skin="stone"] .tag.ok{background:rgba(79,138,109,.16) !important;color:#6FBE97 !important;}
+html[data-skin="stone"] .tag.alt{background:rgba(188,156,82,.16) !important;color:#D4B97B !important;}
+/* ---------- 6. 数据块 / 表格 / 输出 ---------- */
+html[data-skin="stone"] .stat > div,html[data-skin="stone"] .stat div{
+  background:#121B19 !important;border:1px solid rgba(255,255,255,.04) !important;border-radius:10px !important;
+  box-shadow:none !important;
+}
+html[data-skin="stone"] .stat > div:hover,html[data-skin="stone"] .stat div:hover{
+  background:#16211F !important;border-color:rgba(188,156,82,.28) !important;
+  transform:translateY(-1px) !important;box-shadow:none !important;
+}
+html[data-skin="stone"] .stat b{font-family:ui-monospace,Consolas,monospace !important;color:#E6EDEA !important;}
+html[data-skin="stone"] .srv{background:transparent !important;border-bottom:1px solid rgba(255,255,255,.04) !important;}
+html[data-skin="stone"] .srv:hover{background:rgba(188,156,82,.05) !important;border-radius:6px !important;}
+html[data-skin="stone"] th{color:var(--mut) !important;border-bottom:1px solid rgba(188,156,82,.14) !important;}
+html[data-skin="stone"] td{border-bottom:1px solid rgba(255,255,255,.04) !important;}
+html[data-skin="stone"] tbody tr:hover{background:#1C2A27 !important;}
+html[data-skin="stone"] .tbl{background:rgba(14,22,21,.5) !important;border:1px solid rgba(188,156,82,.12) !important;border-radius:10px !important;}
+html[data-skin="stone"] pre{background:#0E1615 !important;border:1px solid rgba(188,156,82,.10) !important;color:#C4D4CE !important;}
+html[data-skin="stone"] .muted{color:var(--mut) !important;}
+html[data-skin="stone"] .err{color:#C97A6C !important;}
+html[data-skin="stone"] ::-webkit-scrollbar{width:9px !important;height:9px !important;}
+html[data-skin="stone"] ::-webkit-scrollbar-track{background:#0E1615 !important;}
+html[data-skin="stone"] ::-webkit-scrollbar-thumb{background:#243733 !important;border-radius:6px !important;}
+html[data-skin="stone"] ::-webkit-scrollbar-thumb:hover{background:#325049 !important;}
+/* ---------- 7. 控制台专属：侧栏 / nav / 抽屉 / 登录 ---------- */
+html[data-skin="stone"] aside{
+  background:#0E1615 !important;border-right:1px solid rgba(188,156,82,.10) !important;backdrop-filter:none !important;
+}
+html[data-skin="stone"] aside h1{color:#E6EDEA !important;}
+html[data-skin="stone"] aside h1 small{color:var(--mut) !important;}
+html[data-skin="stone"] nav button{background:transparent !important;color:var(--mut) !important;border-radius:8px !important;}
+html[data-skin="stone"] nav button:hover{background:#16211F !important;color:var(--fg) !important;}
+html[data-skin="stone"] nav button.on{background:#16211F !important;color:#E6EDEA !important;box-shadow:inset 2px 0 0 #9C7E35 !important;}
+html[data-skin="stone"] nav button.on::before,html[data-skin="stone"] nav button::after{display:none !important;}
+html[data-skin="stone"] .side-foot{color:#5C6F6A !important;}
+html[data-skin="stone"] .side-foot button{background:#16211F !important;border:1px solid rgba(188,156,82,.18) !important;color:#BA9A50 !important;}
+html[data-skin="stone"] #dock{background:rgba(14,22,21,.98) !important;border-top:1px solid rgba(188,156,82,.14) !important;backdrop-filter:none !important;}
+html[data-skin="stone"] #dock .bar{color:var(--mut) !important;}
+html[data-skin="stone"] #dock .bar:hover{background:#16211F !important;color:var(--fg) !important;}
+html[data-skin="stone"] #dock .bar::after{background:none !important;}
+html[data-skin="stone"] #dock.min{background:rgba(14,22,21,.99) !important;border-top:1px solid rgba(188,156,82,.14) !important;}
+html[data-skin="stone"] #dock.min .bar{background:rgba(14,22,21,.99) !important;}
+html[data-skin="stone"] #dock pre{color:#C4D4CE !important;}
+html[data-skin="stone"] #login .card{
+  background:linear-gradient(180deg,rgba(28,42,39,.94),rgba(20,31,28,.96)) !important;
+  border:1px solid rgba(188,156,82,.14) !important;
+}
+html[data-skin="stone"] #login p,html[data-skin="stone"] #login label{color:var(--mut) !important;}
+html[data-skin="stone"] #login input{padding:11px 13px !important;}
+html[data-skin="stone"] #login button{margin-top:18px !important;padding:12px !important;}
+html[data-skin="stone"] #maintCard{
+  border-color:rgba(188,156,82,.34) !important;
+  background:linear-gradient(180deg,rgba(58,46,20,.40),rgba(20,31,28,.50)) !important;
+}
+html[data-skin="stone"] #maintCard::before{background:none !important;}
+html[data-skin="stone"] #svcCard{
+  border-color:rgba(164,91,78,.34) !important;
+  background:linear-gradient(180deg,rgba(60,32,28,.40),rgba(20,31,28,.50)) !important;
+}
+/* ---------- 8. 运维中心子面板标签 ---------- */
+html[data-skin="stone"] button[data-ops]{
+  border-radius:8px !important;background:#16211F !important;
+  border-color:rgba(188,156,82,.14) !important;color:var(--mut) !important;
+}
+html[data-skin="stone"] button[data-ops]:hover{color:#E6EDEA !important;border-color:rgba(188,156,82,.34) !important;transform:translateY(-1px) !important;}
+html[data-skin="stone"] button[data-ops].on{
+  background:linear-gradient(180deg,rgba(188,156,82,.16),rgba(188,156,82,.06)) !important;
+  border-color:rgba(188,156,82,.42) !important;color:#EADBB0 !important;
+}
+html[data-skin="stone"] .ops-pane{animation:stoneRise .3s cubic-bezier(.22,.61,.36,1) both !important;}
+/* ---------- 9. 过场与提示 ---------- */
+html[data-skin="stone"] .ios-toast{
+  background:#16211F !important;border:1px solid rgba(188,156,82,.22) !important;color:#E6EDEA !important;
+  box-shadow:0 12px 32px rgba(0,0,0,.42) !important;
+}
+html[data-skin="stone"] .ios-toast.bad{border-color:rgba(164,91,78,.42) !important;}
+html[data-skin="stone"] .ios-toast.gold{border-color:rgba(188,156,82,.48) !important;}
+html[data-skin="stone"] .login-success-ring{box-shadow:none !important;}
+html[data-skin="stone"] .skeleton{background:linear-gradient(90deg,#121B19,#1C2A27,#121B19) !important;}
+html[data-skin="stone"] .num-pop{color:#D4B97B !important;}
+/* ---------- 10. 无障碍 ---------- */
+@media (prefers-reduced-motion: reduce){
+  html[data-skin="stone"] *,html[data-skin="stone"] *::before,html[data-skin="stone"] *::after{
+    animation-duration:.01ms !important;animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;scroll-behavior:auto !important;
+  }
+}
+
+/* ---------- 11. 皮肤切换按钮的定位（必须用 !important：iOS21 的 button{position:relative !important} 会压过内联样式） ---------- */
+/* ---------- 12. P4 布局重构：分组导航 / 顶栏全局状态条 / 可折叠侧栏 ---------- */
+html[data-skin="stone"] .aside-head{display:flex !important;align-items:flex-start !important;gap:8px !important;margin:0 0 12px !important;}
+html[data-skin="stone"] .aside-head h1{flex:1 !important;min-width:0 !important;margin-bottom:0 !important;}
+html[data-skin="stone"] .nav-collapse{
+  width:26px !important;height:26px !important;flex:none !important;display:grid !important;place-items:center !important;padding:0 !important;
+  background:transparent !important;border:1px solid var(--line-1) !important;border-radius:7px !important;color:var(--mut) !important;
+}
+html[data-skin="stone"] .nav-collapse:hover{color:var(--gold-300) !important;border-color:rgba(188,156,82,.34) !important;}
+html[data-skin="stone"] .nav-groups{display:flex !important;flex-direction:column !important;gap:13px !important;}
+html[data-skin="stone"] .nav-group{display:flex !important;flex-direction:column !important;gap:2px !important;position:relative !important;}
+html[data-skin="stone"] .nav-group-title{
+  font-size:10.5px !important;letter-spacing:.16em !important;color:#5C6F6A !important;
+  text-transform:uppercase !important;padding:0 10px 5px !important;cursor:pointer !important;
+  user-select:none !important;font-weight:500 !important;
+}
+html[data-skin="stone"] .nav-group-title:hover{color:var(--stone-200) !important;}
+html[data-skin="stone"] .nav-group.on .nav-group-title{color:var(--gold-400) !important;}
+html[data-skin="stone"] .nav-group.on::before{
+  content:'' !important;position:absolute !important;left:-12px !important;top:2px !important;bottom:2px !important;
+  width:2px !important;border-radius:2px !important;background:var(--gold-600) !important;
+}
+html[data-skin="stone"] .globalbar{
+  display:flex !important;flex-wrap:wrap !important;gap:8px !important;align-items:center !important;
+  padding:9px 11px !important;margin:0 0 14px !important;border-radius:12px !important;
+  background:var(--ink-850) !important;border:1px solid var(--line-1) !important;
+}
+html[data-skin="stone"] .gb-item{
+  display:inline-flex !important;align-items:center !important;gap:6px !important;font-size:12px !important;
+  color:var(--mut) !important;padding:3px 9px !important;border-radius:8px !important;
+  background:rgba(255,255,255,.03) !important;border:1px solid var(--line-3) !important;
+}
+html[data-skin="stone"] .gb-item b{font-family:ui-monospace,Consolas,monospace !important;color:#C4D4CE !important;font-weight:500 !important;}
+html[data-skin="stone"] .gb-item .dot{box-shadow:none !important;}
+html[data-skin="stone"] .shell.nav-collapsed aside{width:66px !important;flex:0 0 66px !important;padding:14px 6px !important;}
+html[data-skin="stone"] .shell.nav-collapsed .aside-head h1 small{display:none !important;}
+html[data-skin="stone"] .shell.nav-collapsed .aside-head{flex-direction:column !important;align-items:center !important;}
+html[data-skin="stone"] .shell.nav-collapsed .nav-group-title{writing-mode:vertical-rl !important;text-align:center !important;padding:6px 0 !important;letter-spacing:.1em !important;}
+html[data-skin="stone"] .shell.nav-collapsed .nav-group button:not(.on){display:none !important;}
+html[data-skin="stone"] .shell.nav-collapsed .nav-group button.on{display:block !important;text-align:center !important;}
+html[data-skin="stone"] .shell.nav-collapsed .nav-group.on::before{display:none !important;}
+html[data-skin="stone"] .shell.nav-collapsed .nav-collapse svg{transform:rotate(180deg) !important;}
+@media (max-width:820px){
+  html[data-skin="stone"] .nav-groups{flex-direction:row !important;gap:16px !important;align-items:flex-start !important;}
+  html[data-skin="stone"] .nav-group{flex:none !important;}
+  html[data-skin="stone"] .nav-group.on::before{display:none !important;}
+}
+
+/* ==================================================================
+   STONE v5 · 曜石玻璃（2026-12-06）
+   用户定的第二版方向：靛石绿做底场，卡片纯黑磨砂半透明透出绿色，
+   所有元素镶由明到暗的金属渐变金边，标题换楷体/行书。
+   技术要点：
+     1) 渐变金边 = 双层背景（padding-box 半透明黑 / border-box 金色渐变）
+     2) 磨砂 = backdrop-filter: blur()，作用在同元素的 backdrop 上
+     3) 字体不上 CDN（CSP default-src 'none' 且未放行 font-src），用本机字体栈
+   ================================================================== */
+html[data-skin="stone"] {
+  /* 底场：靛石绿（可见色，能被磨砂卡片透出来） */
+  --bg-deep:#0F201C; --bg-mid:#1B3A33; --bg-hi:#2A5047;
+  --glass-fill:rgba(0,0,0,.58);
+  --gold-edge:linear-gradient(155deg,#F0DFAE 0%,#CDA95E 20%,#9C7E35 52%,#5A4519 82%,#3B2E0E 100%);
+  --gold-edge-soft:linear-gradient(155deg,rgba(240,223,174,.55),rgba(156,126,53,.35) 55%,rgba(59,46,14,.5));
+  /* 楷体 / 行书：Windows 与 macOS/iOS 各自命中 */
+  --font-cn-kai:'LXGW WenKai','Kaiti SC','STKaiti',KaiTi,'楷体','TW-Kai','BiauKai',serif;
+  --font-cn-xing:'LXGW WenKai','Xingkai SC','STXingkai','华文行楷','STXingkai','行楷',var(--font-cn-kai);
+}
+/* ---------- 底场：靛石绿 ---------- */
+html[data-skin="stone"] body{
+  background-color:#16302A !important;
+  background-image:
+    radial-gradient(130% 100% at 10% -12%, rgba(96,146,130,.50), transparent 55%),
+    radial-gradient(90% 70% at 92% 4%, rgba(197,164,92,.20), transparent 58%),
+    radial-gradient(80% 70% at 50% 110%, rgba(12,32,28,.85), transparent 60%),
+    linear-gradient(180deg,#22453C 0%,#17332C 48%,#10231E 100%) !important;
+  background-attachment:fixed !important;
+}
+html[data-skin="stone"] .ios-grain{
+  position:fixed !important;inset:0 !important;z-index:-1 !important;pointer-events:none !important;
+  opacity:.05 !important;mix-blend-mode:overlay !important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E") !important;
+}
+/* ---------- 卡片：纯黑磨砂 + 渐变金边 ---------- */
+html[data-skin="stone"] .card{
+  border:1px solid transparent !important;
+  border-radius:14px !important;
+  background:
+    linear-gradient(180deg, rgba(0,0,0,.66), rgba(0,0,0,.50)) padding-box,
+    var(--gold-edge) border-box !important;
+  backdrop-filter:blur(16px) saturate(1.18) !important;
+  -webkit-backdrop-filter:blur(16px) saturate(1.18) !important;
+  box-shadow:
+    0 16px 38px rgba(4,14,12,.46),
+    inset 0 1px 0 rgba(255,243,214,.30),
+    inset 0 0 28px rgba(0,0,0,.30) !important;
+}
+html[data-skin="stone"] .card:hover{
+  border:1px solid transparent !important;
+  background:
+    linear-gradient(180deg, rgba(0,0,0,.70), rgba(0,0,0,.54)) padding-box,
+    var(--gold-edge) border-box !important;
+  box-shadow:
+    0 20px 44px rgba(4,14,12,.52),
+    inset 0 1px 0 rgba(255,246,222,.38),
+    inset 0 0 30px rgba(0,0,0,.32) !important;
+}
+/* 统计小块 / 表格容器 / 输出面板：同材质 */
+html[data-skin="stone"] .stat > div,html[data-skin="stone"] .stat div{
+  border:1px solid transparent !important;border-radius:10px !important;
+  background:linear-gradient(180deg, rgba(0,0,0,.52), rgba(0,0,0,.40)) padding-box, var(--gold-edge-soft) border-box !important;
+  backdrop-filter:blur(12px) !important;-webkit-backdrop-filter:blur(12px) !important;
+  box-shadow:inset 0 1px 0 rgba(255,243,214,.22), 0 6px 18px rgba(4,14,12,.32) !important;
+}
+html[data-skin="stone"] .tbl{
+  border:1px solid transparent !important;border-radius:10px !important;
+  background:linear-gradient(180deg, rgba(0,0,0,.52), rgba(0,0,0,.42)) padding-box, var(--gold-edge-soft) border-box !important;
+  backdrop-filter:blur(12px) !important;-webkit-backdrop-filter:blur(12px) !important;
+}
+html[data-skin="stone"] pre{
+  border:1px solid transparent !important;border-radius:10px !important;
+  background:linear-gradient(180deg, rgba(0,0,0,.62), rgba(0,0,0,.52)) padding-box, var(--gold-edge-soft) border-box !important;
+  backdrop-filter:blur(10px) !important;-webkit-backdrop-filter:blur(10px) !important;
+  color:#DCE9E4 !important;
+}
+/* ---------- 按钮：黑曜石 + 金边 ---------- */
+html[data-skin="stone"] button{
+  border:1px solid transparent !important;border-radius:9px !important;
+  background:linear-gradient(180deg, rgba(0,0,0,.58), rgba(0,0,0,.44)) padding-box, var(--gold-edge-soft) border-box !important;
+  backdrop-filter:blur(10px) !important;-webkit-backdrop-filter:blur(10px) !important;
+  box-shadow:inset 0 1px 0 rgba(255,243,214,.24), 0 4px 12px rgba(4,14,12,.28) !important;
+  color:#E7EFEC !important;
+}
+html[data-skin="stone"] button:hover:not(:disabled){
+  border:1px solid transparent !important;
+  background:linear-gradient(180deg, rgba(0,0,0,.66), rgba(0,0,0,.50)) padding-box, var(--gold-edge) border-box !important;
+  box-shadow:inset 0 1px 0 rgba(255,248,228,.36), 0 8px 20px rgba(4,14,12,.38) !important;
+}
+html[data-skin="stone"] button.primary,html[data-skin="stone"] #loginBtn{
+  border:1px solid transparent !important;
+  background:linear-gradient(180deg, rgba(120,96,38,.55), rgba(70,55,20,.45)) padding-box, var(--gold-edge) border-box !important;
+  color:#F3E4BE !important;
+  box-shadow:inset 0 1px 0 rgba(255,250,232,.46), 0 10px 24px rgba(4,14,12,.44) !important;
+}
+html[data-skin="stone"] button.danger{
+  border:1px solid transparent !important;
+  background:linear-gradient(180deg, rgba(120,48,40,.52), rgba(70,26,22,.44)) padding-box,
+    linear-gradient(155deg,#E7B3A6 0%,#C4796A 24%,#8E4638 62%,#4A221C 100%) border-box !important;
+  color:#F0C4BA !important;
+}
+html[data-skin="stone"] button.ghost{
+  border:1px solid transparent !important;
+  background:rgba(0,0,0,.30) padding-box, var(--gold-edge-soft) border-box !important;
+}
+/* ---------- 表单控件 ---------- */
+html[data-skin="stone"] input,html[data-skin="stone"] select,html[data-skin="stone"] textarea{
+  border:1px solid transparent !important;border-radius:8px !important;
+  background:linear-gradient(180deg, rgba(0,0,0,.50), rgba(0,0,0,.38)) padding-box, var(--gold-edge-soft) border-box !important;
+  backdrop-filter:blur(10px) !important;-webkit-backdrop-filter:blur(10px) !important;
+  color:#E7EFEC !important;
+}
+html[data-skin="stone"] input:focus,html[data-skin="stone"] select:focus,html[data-skin="stone"] textarea:focus{
+  border:1px solid transparent !important;
+  background:linear-gradient(180deg, rgba(0,0,0,.58), rgba(0,0,0,.44)) padding-box, var(--gold-edge) border-box !important;
+  box-shadow:0 0 0 3px rgba(197,164,92,.16), inset 0 1px 0 rgba(255,246,222,.34) !important;
+}
+/* ---------- 侧栏 / 顶栏 / 抽屉：同一材质 ---------- */
+html[data-skin="stone"] aside{
+  border-right:1px solid transparent !important;
+  background:linear-gradient(180deg, rgba(4,14,12,.72), rgba(4,14,12,.58)) padding-box, var(--gold-edge-soft) border-box !important;
+  backdrop-filter:blur(18px) saturate(1.15) !important;-webkit-backdrop-filter:blur(18px) saturate(1.15) !important;
+}
+html[data-skin="stone"] #dock{
+  border-top:1px solid transparent !important;
+  background:linear-gradient(180deg, rgba(4,14,12,.86), rgba(4,14,12,.74)) padding-box, var(--gold-edge-soft) border-box !important;
+  backdrop-filter:blur(16px) !important;-webkit-backdrop-filter:blur(16px) !important;
+}
+html[data-skin="stone"] .globalbar{
+  border:1px solid transparent !important;border-radius:12px !important;
+  background:linear-gradient(180deg, rgba(0,0,0,.56), rgba(0,0,0,.44)) padding-box, var(--gold-edge) border-box !important;
+  backdrop-filter:blur(16px) !important;-webkit-backdrop-filter:blur(16px) !important;
+  box-shadow:0 12px 30px rgba(4,14,12,.40), inset 0 1px 0 rgba(255,243,214,.26) !important;
+}
+html[data-skin="stone"] .gb-item{
+  border:1px solid transparent !important;
+  background:linear-gradient(180deg, rgba(0,0,0,.42), rgba(0,0,0,.32)) padding-box, var(--gold-edge-soft) border-box !important;
+  backdrop-filter:blur(8px) !important;-webkit-backdrop-filter:blur(8px) !important;
+  color:#9AB2AA !important;
+}
+html[data-skin="stone"] .badge,html[data-skin="stone"] .pill,html[data-skin="stone"] .tag{
+  border:1px solid transparent !important;
+  background:linear-gradient(180deg, rgba(0,0,0,.46), rgba(0,0,0,.34)) padding-box, var(--gold-edge-soft) border-box !important;
+  color:#C4D4CE !important;
+}
+html[data-skin="stone"] .nav-group.on::before{background:linear-gradient(180deg,#F0DFAE,#9C7E35 60%,#5A4519) !important;box-shadow:0 0 10px rgba(197,164,92,.35) !important;}
+html[data-skin="stone"] nav button.on{
+  border:1px solid transparent !important;
+  background:linear-gradient(180deg, rgba(0,0,0,.62), rgba(0,0,0,.48)) padding-box, var(--gold-edge) border-box !important;
+  color:#F3E4BE !important;
+  box-shadow:inset 0 1px 0 rgba(255,248,228,.34), 0 6px 16px rgba(4,14,12,.34) !important;
+}
+html[data-skin="stone"] .side-foot button{
+  border:1px solid transparent !important;
+  background:linear-gradient(180deg, rgba(0,0,0,.50), rgba(0,0,0,.40)) padding-box, var(--gold-edge-soft) border-box !important;
+  color:#E7D3A2 !important;
+}
+html[data-skin="stone"] .ios-toast{
+  border:1px solid transparent !important;
+  background:linear-gradient(180deg, rgba(0,0,0,.76), rgba(0,0,0,.64)) padding-box, var(--gold-edge) border-box !important;
+  backdrop-filter:blur(16px) !important;-webkit-backdrop-filter:blur(16px) !important;
+  color:#E7EFEC !important;
+}
+/* ---------- 字体：楷体 / 行书 ---------- */
+html[data-skin="stone"] aside h1{font-family:var(--font-cn-xing) !important;letter-spacing:.04em !important;color:#F3E4BE !important;}
+html[data-skin="stone"] main h2{font-family:var(--font-cn-kai) !important;letter-spacing:.06em !important;}
+html[data-skin="stone"] .card h3{font-family:var(--font-cn-kai) !important;letter-spacing:.06em !important;text-transform:none !important;color:#D8C79A !important;}
+html[data-skin="stone"] .nav-group-title{font-family:var(--font-cn-kai) !important;letter-spacing:.22em !important;color:#C9B98E !important;}
+html[data-skin="stone"] .gb-item b{font-family:var(--font-cn-kai) !important;}
+html[data-skin="stone"] #login h2{font-family:var(--font-cn-kai) !important;letter-spacing:.08em !important;}
+html[data-skin="stone"] #login p{font-family:var(--font-cn-kai) !important;}
+html[data-skin="stone"] .stat b{font-family:ui-monospace,Consolas,monospace !important;}
+
+/* ---------- 13. v5 修正：消除登录页顶部 81px 暗带 ---------- */
+/* 原因：#login 的 margin:9vh 向上折叠穿透 body，body 背景从 y=81 才起画，
+/*       上面露出 html 的近黑底。改为 margin:0 + padding-top:9vh，并把 html 也铺成靛石绿。 */
+html[data-skin="stone"]{background-color:#16302A !important;}
+html[data-skin="stone"] #login{margin:0 auto !important;padding-top:9vh !important;}
+</style>
+<!--STONE-END-->
+
+<!--STONE-V6-START-->
+<style id="v6-font">@import url('/admin/fonts/yr-fonts.css');</style>
+<style id="skin-v6">
+/* ====================================================================
+   STONE v6 · 黑曜石磨砂 + 镶金边 + 更暗的靛石绿（2026-12-06）
+   追加在 v5 之后：同特异性靠顺序取胜；#login .card 等高特异性处单独补规则。
+   金边技法：::after + padding:1px + mask-composite:xor —— 不依赖 background-clip。
+   （实测本机 Chromium 的多层 background-clip 不按层裁剪，金色会铺满整卡，
+     A/B 验证：去掉金色层后卡片像素从 56,45,18 变为 14,29,24。）
+   ==================================================================== */
+html[data-skin="stone"]{
+  --v6-edge:linear-gradient(155deg,#EAD8A8 0%,#C8A961 22%,#8E7232 55%,#4C3B15 85%,#271E09 100%);
+  --v6-edge-hi:linear-gradient(155deg,#FFF4D6 0%,#E6CB86 24%,#B3914A 55%,#6E5724 85%,#3B2D10 100%);
+  --v6-fill:linear-gradient(180deg,rgba(14,18,17,.80),rgba(6,9,9,.88));
+  --v6-fill-hi:linear-gradient(180deg,rgba(24,30,28,.86),rgba(10,14,13,.92));
+  --v6-ease:cubic-bezier(.22,.61,.36,1);
+  --v6-font-ui:'YR Digits','YR Letters',-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',system-ui,sans-serif;
+  --v6-font-btn:'YR Digits','YR Letters','LXGW WenKai','Kaiti SC',STKaiti,KaiTi,'PingFang SC','Microsoft YaHei',serif;
+  --v6-font-num:'YR Digits','JetBrains Mono',ui-monospace,Consolas,monospace;
+  --v6-font-mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+
+/* ---------- 1. 底场：更暗、更沉稳的靛石绿 ---------- */
+html[data-skin="stone"],html[data-skin="stone"] body{background-color:#070E0C !important;}
+html[data-skin="stone"] body{
+  background-image:
+    radial-gradient(120% 90% at 8% -12%, rgba(74,112,100,.24), transparent 58%),
+    radial-gradient(80% 60% at 94% 2%, rgba(190,158,88,.09), transparent 60%),
+    radial-gradient(90% 80% at 50% 118%, rgba(2,7,6,.92), transparent 62%),
+    linear-gradient(180deg,#0E1E1A 0%,#091613 46%,#050C0A 100%) !important;
+  background-attachment:fixed !important;
+  color:#E2EBE7 !important;
+  font-family:var(--v6-font-ui) !important;
+}
+/* 缓慢流动的极光层（真实元素，避免与各页 body::before/::after 冲突） */
+html[data-skin="stone"] .v6-aurora{
+  position:fixed !important;inset:-30% !important;z-index:-1 !important;pointer-events:none !important;
+  background:
+    radial-gradient(36% 30% at 24% 30%, rgba(64,108,96,.22), transparent 70%),
+    radial-gradient(30% 26% at 76% 66%, rgba(168,138,74,.10), transparent 70%),
+    radial-gradient(26% 22% at 52% 12%, rgba(52,92,82,.16), transparent 70%) !important;
+  filter:blur(34px) !important;
+  animation:v6drift 38s ease-in-out infinite alternate !important;
+  will-change:transform;
+}
+@keyframes v6drift{from{transform:translate3d(-2.5%,-1.5%,0) scale(1)}to{transform:translate3d(3%,2.5%,0) scale(1.09)}}
+
+/* ---------- 2. 黑磨砂材质 + 金边 ---------- */
+html[data-skin="stone"] .card,
+html[data-skin="stone"] .gate-card,
+html[data-skin="stone"] .user-menu,
+html[data-skin="stone"] .stat > div,
+html[data-skin="stone"] .gb-item,
+html[data-skin="stone"] .globalbar,
+html[data-skin="stone"] .tag,
+html[data-skin="stone"] .badge,
+html[data-skin="stone"] .pill,
+html[data-skin="stone"] pre,
+html[data-skin="stone"] .tbl,
+html[data-skin="stone"] a.entry,
+html[data-skin="stone"] .placeholder,
+html[data-skin="stone"] button,
+html[data-skin="stone"] .v6-portal .stat,
+html[data-skin="stone"] .v6-portal .btn{
+  position:relative !important;
+  background:var(--v6-fill) !important;
+  border:1px solid transparent !important;
+  backdrop-filter:blur(18px) saturate(1.12) !important;
+  -webkit-backdrop-filter:blur(18px) saturate(1.12) !important;
+  box-shadow:0 18px 40px rgba(0,0,0,.58), inset 0 1px 0 rgba(255,255,255,.05), inset 0 0 36px rgba(0,0,0,.42) !important;
+  color:#E2EBE7 !important;
+}
+html[data-skin="stone"] .card::after,
+html[data-skin="stone"] .gate-card::after,
+html[data-skin="stone"] .user-menu::after,
+html[data-skin="stone"] .stat > div::after,
+html[data-skin="stone"] .gb-item::after,
+html[data-skin="stone"] .globalbar::after,
+html[data-skin="stone"] .tag::after,
+html[data-skin="stone"] .badge::after,
+html[data-skin="stone"] .pill::after,
+html[data-skin="stone"] pre::after,
+html[data-skin="stone"] .tbl::after,
+html[data-skin="stone"] a.entry::after,
+html[data-skin="stone"] .placeholder::after,
+html[data-skin="stone"] button::after,
+html[data-skin="stone"] .v6-portal .stat::after,
+html[data-skin="stone"] .v6-portal .btn::after{
+  content:'' !important;display:block !important;position:absolute !important;inset:0 !important;
+  border-radius:inherit !important;padding:1px !important;
+  background:var(--v6-edge) !important;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0) !important;
+  -webkit-mask-composite:xor !important;mask-composite:exclude !important;
+  pointer-events:none !important;opacity:1 !important;animation:none !important;
+}
+/* 小元件用轻一档的阴影与模糊 */
+html[data-skin="stone"] .tag,
+html[data-skin="stone"] .badge,
+html[data-skin="stone"] .pill,
+html[data-skin="stone"] .gb-item,
+html[data-skin="stone"] .stat > div,
+html[data-skin="stone"] .v6-portal .stat{
+  box-shadow:0 6px 16px rgba(0,0,0,.46), inset 0 1px 0 rgba(255,255,255,.05) !important;
+  backdrop-filter:blur(12px) !important;-webkit-backdrop-filter:blur(12px) !important;
+}
+/* 卡片 hover：金边提亮 + 轻微抬升 */
+html[data-skin="stone"] .card:hover{
+  background:var(--v6-fill-hi) !important;
+  transform:translateY(-2px) !important;
+  box-shadow:0 24px 52px rgba(0,0,0,.66), inset 0 1px 0 rgba(255,244,214,.10), inset 0 0 40px rgba(0,0,0,.44) !important;
+}
+html[data-skin="stone"] .card:hover::after,
+html[data-skin="stone"] .v30-frame:hover::after{background:var(--v6-edge-hi) !important;}
+/* 卡片扫光（复用 ::before，iOS21 那条 1px 高光已被 v3 关掉） */
+html[data-skin="stone"] .card::before{
+  content:'' !important;display:block !important;position:absolute !important;top:0 !important;left:-130% !important;
+  width:55% !important;height:100% !important;pointer-events:none !important;
+  background:linear-gradient(100deg,transparent 0%,rgba(234,216,168,.06) 42%,rgba(234,216,168,.13) 50%,transparent 100%) !important;
+  transform:skewX(-18deg) !important;animation:none !important;opacity:0 !important;
+  transition:left .95s var(--v6-ease), opacity .3s linear !important;
+}
+html[data-skin="stone"] .card:hover::before{left:165% !important;opacity:1 !important;}
+
+/* ---------- 3. 按钮：黑曜石 + 金边 + 文楷粗体 ---------- */
+html[data-skin="stone"] button,
+html[data-skin="stone"] .v6-portal .btn{
+  font-family:var(--v6-font-btn) !important;
+  font-weight:700 !important;
+  letter-spacing:.08em !important;
+  box-shadow:0 6px 16px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06) !important;
+  transition:transform .2s var(--v6-ease), box-shadow .2s var(--v6-ease), background .2s var(--v6-ease) !important;
+}
+html[data-skin="stone"] button:hover:not(:disabled),
+html[data-skin="stone"] .v6-portal .btn:hover{
+  background:var(--v6-fill-hi) !important;
+  transform:translateY(-1.5px) !important;
+  box-shadow:0 12px 26px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,244,214,.14) !important;
+}
+html[data-skin="stone"] button:hover:not(:disabled)::after,
+html[data-skin="stone"] .v6-portal .btn:hover::after{background:var(--v6-edge-hi) !important;}
+html[data-skin="stone"] button:active:not(:disabled),
+html[data-skin="stone"] .v6-portal .btn:active{transform:translateY(0) scale(.985) !important;}
+html[data-skin="stone"] button:disabled{opacity:.42 !important;}
+html[data-skin="stone"] button.primary,
+html[data-skin="stone"] #loginBtn{
+  background:linear-gradient(180deg,rgba(27,23,12,.90),rgba(11,9,4,.94)) !important;
+  color:#F0E2BC !important;
+}
+html[data-skin="stone"] button.primary::after,
+html[data-skin="stone"] #loginBtn::after{background:var(--v6-edge-hi) !important;}
+html[data-skin="stone"] button.danger{color:#E9B8AD !important;}
+html[data-skin="stone"] button.danger::after{background:linear-gradient(155deg,#E7B3A6 0%,#C4796A 24%,#8E4638 62%,#4A221C 100%) !important;}
+html[data-skin="stone"] button.ghost{background:rgba(8,11,11,.55) !important;}
+
+/* ---------- 4. 表单控件（替换元素不能用伪元素金边，用实色金线） ---------- */
+html[data-skin="stone"] input,
+html[data-skin="stone"] select,
+html[data-skin="stone"] textarea{
+  background:linear-gradient(180deg,rgba(10,13,13,.84),rgba(5,8,8,.90)) !important;
+  border:1px solid rgba(200,169,97,.26) !important;
+  border-radius:9px !important;
+  color:#E2EBE7 !important;
+  font-family:var(--v6-font-ui) !important;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.5) !important;
+  transition:border-color .2s linear, box-shadow .2s linear !important;
+}
+html[data-skin="stone"] input:focus,
+html[data-skin="stone"] select:focus,
+html[data-skin="stone"] textarea:focus{
+  border-color:rgba(234,216,168,.62) !important;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.5), 0 0 0 3px rgba(200,169,97,.14) !important;
+  outline:none !important;
+}
+html[data-skin="stone"] input::placeholder{color:#5E736C !important;}
+
+/* ---------- 5. 数字 / 字母 / 等宽 ---------- */
+html[data-skin="stone"] .stat b,
+html[data-skin="stone"] .gb-item b,
+html[data-skin="stone"] .num-pop,
+html[data-skin="stone"] .viz-val,
+html[data-skin="stone"] .gauge .g-val,
+html[data-skin="stone"] .vbar .n{
+  font-family:var(--v6-font-num) !important;
+  font-variant-numeric:tabular-nums lining-nums !important;
+  background:none !important;
+  -webkit-background-clip:border-box !important;background-clip:border-box !important;
+  -webkit-text-fill-color:currentColor !important;
+  color:#EDF3F0 !important;
+  font-weight:500 !important;
+}
+html[data-skin="stone"] pre,
+html[data-skin="stone"] code,
+html[data-skin="stone"] .mono{font-family:var(--v6-font-mono) !important;}
+
+/* ---------- 6. 标题与文字 ---------- */
+html[data-skin="stone"] .card h3,
+html[data-skin="stone"] h3{color:#D9C68F !important;}
+html[data-skin="stone"] .muted{color:#8EA49C !important;}
+html[data-skin="stone"] a{color:#C8A961 !important;}
+html[data-skin="stone"] a:hover{color:#EAD8A8 !important;}
+
+/* ---------- 7. 动效 ---------- */
+@keyframes v6fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes v6pulse{0%,100%{opacity:.45;transform:scale(.88)}50%{opacity:1;transform:scale(1.14)}}
+html[data-skin="stone"] .card{animation:none !important;}
+html[data-skin="stone"] .v6-reveal{
+  opacity:0 !important;transform:translateY(18px) !important;
+  transition:opacity .55s var(--v6-ease), transform .55s var(--v6-ease) !important;
+}
+html[data-skin="stone"] .v6-reveal.v6-in{opacity:1 !important;transform:none !important;}
+html[data-skin="stone"] .s.ok i,
+html[data-skin="stone"] .dot{animation:v6pulse 2.6s ease-in-out infinite !important;}
+html[data-skin="stone"] .s.bad i{animation:v6pulse 1.1s ease-in-out infinite !important;}
+
+/* ---------- 8. 无障碍：尊重减少动效 ---------- */
+@media (prefers-reduced-motion: reduce){
+  html[data-skin="stone"] *,html[data-skin="stone"] *::before,html[data-skin="stone"] *::after{
+    animation-duration:.01ms !important;animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;scroll-behavior:auto !important;
+  }
+  html[data-skin="stone"] .v6-aurora{animation:none !important;}
+  html[data-skin="stone"] .v6-reveal{opacity:1 !important;transform:none !important;}
+}
+
+/* ====================================================================
+   STONE v6 · 控制台专属：侧边栏缺陷修复 + 数据可视化
+   ==================================================================== */
+/* 侧栏 / 抽屉：黑磨砂 + 实色金线（大容器不挂伪元素金边，避免与既有定位冲突） */
+html[data-skin="stone"] aside{
+  background:linear-gradient(180deg,rgba(9,12,12,.88),rgba(5,8,8,.94)) !important;
+  border-right:1px solid rgba(200,169,97,.20) !important;
+  backdrop-filter:blur(18px) !important;-webkit-backdrop-filter:blur(18px) !important;
+}
+html[data-skin="stone"] #dock{
+  background:rgba(6,9,9,.94) !important;
+  border-top:1px solid rgba(200,169,97,.20) !important;
+}
+/* 修复 1：折叠按钮边框整条声明失效（var(--line-1) 等变量未定义 → border 变 0px none） */
+html[data-skin="stone"] .nav-collapse{
+  border:1px solid rgba(200,169,97,.26) !important;
+  background:rgba(10,14,13,.6) !important;
+  color:#A9BDB6 !important;
+}
+html[data-skin="stone"] .nav-collapse:hover{
+  border-color:rgba(234,216,168,.55) !important;
+  color:#EAD8A8 !important;
+}
+/* 修复 2：分组标题 hover / 选中色引用了未定义变量（--stone-200 / --gold-400） */
+html[data-skin="stone"] .nav-group-title{color:#B9AE8C !important;}
+html[data-skin="stone"] .nav-group-title:hover{color:#E4D3A2 !important;}
+html[data-skin="stone"] .nav-group.on .nav-group-title{color:#E2C57E !important;}
+html[data-skin="stone"] .nav-group.on::before{
+  background:linear-gradient(180deg,#EAD8A8,#8E7232 60%,#4C3B15) !important;
+  box-shadow:0 0 10px rgba(200,169,97,.35) !important;
+  transition:top .25s var(--v6-ease), bottom .25s var(--v6-ease) !important;
+}
+html[data-skin="stone"] nav button{color:#A9BDB6 !important;transition:background .2s var(--v6-ease), color .2s linear, transform .2s var(--v6-ease) !important;}
+html[data-skin="stone"] nav button:hover{background:rgba(255,255,255,.04) !important;color:#E2EBE7 !important;transform:translateX(2px) !important;}
+html[data-skin="stone"] nav button.on{color:#F0E2BC !important;}
+
+/* 修复 3：折叠态 —— 侧栏底栏溢出（66px 宽塞 110px 高的文字）、h1 挤压、组内其它 tab 不可达 */
+html[data-skin="stone"] .shell.nav-collapsed aside{
+  width:74px !important;flex:0 0 74px !important;padding:14px 8px !important;
+}
+html[data-skin="stone"] .shell.nav-collapsed .aside-head{justify-content:center !important;align-items:center !important;}
+html[data-skin="stone"] .shell.nav-collapsed .aside-head h1{display:none !important;}
+html[data-skin="stone"] .shell.nav-collapsed .nav-group-title{
+  writing-mode:vertical-rl !important;text-align:center !important;padding:6px 0 !important;
+  letter-spacing:.14em !important;margin:0 auto !important;
+}
+html[data-skin="stone"] .shell.nav-collapsed .nav-group:not(.on) button{display:none !important;}
+html[data-skin="stone"] .shell.nav-collapsed .nav-group.on button{
+  display:block !important;width:100% !important;text-align:center !important;
+  font-size:11px !important;line-height:1.3 !important;padding:7px 4px !important;
+  white-space:normal !important;letter-spacing:.02em !important;
+}
+html[data-skin="stone"] .shell.nav-collapsed .nav-group.on button:not(.on){opacity:.72 !important;}
+html[data-skin="stone"] .shell.nav-collapsed .side-foot{padding:0 !important;text-align:center !important;}
+html[data-skin="stone"] .shell.nav-collapsed .side-foot #who{display:none !important;}
+html[data-skin="stone"] .shell.nav-collapsed .side-foot br{display:none !important;}
+html[data-skin="stone"] .shell.nav-collapsed .side-foot button{
+  font-size:10.5px !important;white-space:nowrap !important;padding:4px 6px !important;
+}
+
+/* 修复 4：移动端导航行 508px 塞进 390px 侧栏，右侧分组被裁掉 → 改为换行 */
+@media (max-width:820px){
+  html[data-skin="stone"] .nav-groups{
+    flex-direction:row !important;flex-wrap:wrap !important;gap:10px 14px !important;align-items:flex-start !important;
+  }
+  html[data-skin="stone"] .nav-group{flex:none !important;}
+  html[data-skin="stone"] .nav-group button{font-size:12px !important;padding:6px 10px !important;}
+  html[data-skin="stone"] .nav-collapse{display:none !important;}
+}
+
+/* ---------- 数据可视化 ---------- */
+html[data-skin="stone"] .viz-wrap{display:grid !important;grid-template-columns:auto minmax(0,1fr) !important;gap:20px !important;align-items:center !important;}
+@media (max-width:820px){
+  html[data-skin="stone"] .viz-wrap{grid-template-columns:1fr !important;}
+}
+html[data-skin="stone"] .viz-gauges{display:flex !important;gap:16px !important;justify-content:space-around !important;}
+html[data-skin="stone"] .gauge{position:relative !important;width:104px !important;text-align:center !important;}
+html[data-skin="stone"] .gauge svg{width:104px !important;height:104px !important;transform:rotate(-90deg) !important;display:block !important;}
+html[data-skin="stone"] .gauge .g-bg{fill:none !important;stroke:rgba(255,255,255,.07) !important;stroke-width:9 !important;}
+html[data-skin="stone"] .gauge .g-fg{
+  fill:none !important;stroke:#C8A961 !important;stroke-width:9 !important;stroke-linecap:round !important;
+  stroke-dasharray:0 314.16 !important;transition:stroke-dasharray .9s var(--v6-ease), stroke .3s linear !important;
+}
+html[data-skin="stone"] .gauge .g-val{
+  position:absolute !important;top:38px !important;left:0 !important;right:0 !important;
+  font-size:19px !important;line-height:1 !important;
+}
+html[data-skin="stone"] .gauge .g-lab{margin-top:8px !important;font-size:11.5px !important;letter-spacing:.14em !important;color:#93A9A1 !important;}
+html[data-skin="stone"] .viz-h{font-size:11.5px !important;letter-spacing:.14em !important;color:#93A9A1 !important;margin:0 0 8px !important;}
+html[data-skin="stone"] #spark{width:100% !important;height:88px !important;display:block !important;}
+html[data-skin="stone"] .viz-legend{display:flex !important;gap:16px !important;font-size:11px !important;color:#8EA49C !important;margin-top:6px !important;}
+html[data-skin="stone"] .viz-legend i{display:inline-block !important;width:14px !important;height:2px !important;margin-right:6px !important;vertical-align:middle !important;}
+html[data-skin="stone"] .viz-bars{margin-top:16px !important;display:grid !important;gap:8px !important;}
+html[data-skin="stone"] .vbar{display:grid !important;grid-template-columns:132px minmax(0,1fr) 48px !important;gap:10px !important;align-items:center !important;font-size:11.5px !important;color:#A9BDB6 !important;}
+html[data-skin="stone"] .vbar .track{height:7px !important;border-radius:4px !important;background:rgba(255,255,255,.06) !important;overflow:hidden !important;}
+html[data-skin="stone"] .vbar .fill{
+  height:100% !important;width:0 !important;border-radius:4px !important;
+  background:linear-gradient(90deg,#8E7232,#EAD8A8) !important;
+  transition:width .85s var(--v6-ease) !important;
+}
+html[data-skin="stone"] .vbar .n{text-align:right !important;}
+html[data-skin="stone"] .viz-note{margin:12px 0 0 !important;font-size:11px !important;color:#7C918A !important;}
+html[data-skin="stone"] .svc-bar{margin:10px 0 0 !important;}
+html[data-skin="stone"] .svc-bar .track{height:6px !important;border-radius:3px !important;background:rgba(255,255,255,.06) !important;overflow:hidden !important;}
+html[data-skin="stone"] .svc-bar .fill{height:100% !important;width:0 !important;background:linear-gradient(90deg,#3F6E58,#8FD0B0) !important;transition:width .9s var(--v6-ease) !important;}
+html[data-skin="stone"] .svc-bar .lab{margin-top:6px !important;font-size:11px !important;color:#8EA49C !important;}
+
+</style>
+<!--STONE-V6-END-->
+<style id="skin-v6b">
+/* ---------- v6b：折叠态底栏彻底不溢出 ---------- */
+html[data-skin="stone"] .shell.nav-collapsed .side-foot{overflow:hidden !important;padding:0 !important;}
+html[data-skin="stone"] .shell.nav-collapsed .side-foot button{
+  width:100% !important;font-size:10px !important;letter-spacing:0 !important;
+  padding:5px 2px !important;white-space:nowrap !important;text-align:center !important;
+}
+</style>
+<style id="skin-v6c">
+/* ---------- v6c：带 ID 的卡片（v3 的 #login .card / #maintCard / #svcCard 特异性更高，会压过 v6 的 .card） ---------- */
+html[data-skin="stone"] #login .card,html[data-skin="stone"] #maintCard,html[data-skin="stone"] #svcCard{
+  position:relative !important;
+  background:var(--v6-fill) !important;
+  border:1px solid transparent !important;
+  border-radius:14px !important;
+  backdrop-filter:blur(18px) saturate(1.12) !important;
+  -webkit-backdrop-filter:blur(18px) saturate(1.12) !important;
+  box-shadow:0 18px 40px rgba(0,0,0,.58), inset 0 1px 0 rgba(255,255,255,.05), inset 0 0 36px rgba(0,0,0,.42) !important;
+  color:#E2EBE7 !important;
+}
+html[data-skin="stone"] #login .card::after,html[data-skin="stone"] #maintCard::after,html[data-skin="stone"] #svcCard::after{
+  content:'' !important;display:block !important;position:absolute !important;inset:0 !important;
+  border-radius:inherit !important;padding:1px !important;
+  background:var(--v6-edge) !important;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0) !important;
+  -webkit-mask-composite:xor !important;mask-composite:exclude !important;
+  pointer-events:none !important;opacity:1 !important;animation:none !important;
+}
+html[data-skin="stone"] #login .card::before,html[data-skin="stone"] #maintCard::before,html[data-skin="stone"] #svcCard::before{
+  content:'' !important;display:block !important;position:absolute !important;top:0 !important;left:-130% !important;
+  width:55% !important;height:100% !important;pointer-events:none !important;
+  background:linear-gradient(100deg,transparent 0%,rgba(234,216,168,.06) 42%,rgba(234,216,168,.13) 50%,transparent 100%) !important;
+  transform:skewX(-18deg) !important;animation:none !important;opacity:0 !important;
+  transition:left .95s var(--v6-ease), opacity .3s linear !important;
+}
+html[data-skin="stone"] #login .card:hover,html[data-skin="stone"] #maintCard:hover,html[data-skin="stone"] #svcCard:hover{background:var(--v6-fill-hi) !important;transform:translateY(-2px) !important;}
+html[data-skin="stone"] #login .card:hover::after,html[data-skin="stone"] #maintCard:hover::after,html[data-skin="stone"] #svcCard:hover::after:hover::after{background:var(--v6-edge-hi) !important;}
+html[data-skin="stone"] #login .card:hover::before,html[data-skin="stone"] #maintCard:hover::before,html[data-skin="stone"] #svcCard:hover::before:hover::before{left:165% !important;opacity:1 !important;}
+/* 语义保留：拉闸卡用更亮的金边，服务卡用红金边，卡体仍为黑 */
+html[data-skin="stone"] #maintCard::after{background:var(--v6-edge-hi) !important;}
+html[data-skin="stone"] #svcCard::after{
+  background:linear-gradient(155deg,#E7B3A6 0%,#C4796A 24%,#8E4638 62%,#4A221C 100%) !important;
+}
+</style>
+<!--STONE-V7-START-->
+<style id="skin-v7">
+/* ====================================================================
+   STONE v7 · 交互反馈：扫光加强 / 卡片飘起与避让 / 按钮动效 / 面板与下拉出现逻辑
+   追加在 v6 之后（同特异性靠顺序取胜）
+   ==================================================================== */
+
+/* ---------- 1. 扫光更明显 ---------- */
+html[data-skin="stone"] .card::before{
+  width:64% !important;
+  background:linear-gradient(100deg,transparent 0%,rgba(234,216,168,.10) 28%,rgba(255,248,226,.32) 50%,rgba(234,216,168,.10) 72%,transparent 100%) !important;
+  transition:left .85s var(--v6-ease), opacity .25s linear !important;
+}
+
+/* ---------- 2. 卡片飘起（hover 时抬升 + 投影加深 + 金边提亮） ---------- */
+html[data-skin="stone"] .card.v6-lift{
+  transform:translate3d(0,-10px,0) scale(1.022) !important;
+  z-index:8 !important;
+  background:var(--v6-fill-hi) !important;
+  box-shadow:
+    0 38px 78px rgba(0,0,0,.82),
+    0 0 0 1px rgba(234,216,168,.22),
+    0 0 38px rgba(200,169,97,.20),
+    inset 0 1px 0 rgba(255,244,214,.22),
+    inset 0 0 40px rgba(0,0,0,.44) !important;
+  transition:transform .34s cubic-bezier(.22,.61,.36,1), box-shadow .34s ease, background .25s linear !important;
+}
+html[data-skin="stone"] .card.v6-lift::after{background:var(--v6-edge-hi) !important;}
+
+/* ---------- 3. 周边卡片避让（被推开的卡片用 CSS 变量位移） ---------- */
+html[data-skin="stone"] .card.v6-push{
+  transform:translate3d(var(--v6-px,0px),var(--v6-py,0px),0) !important;
+  transition:transform .38s cubic-bezier(.22,.61,.36,1) !important;
+}
+
+/* ---------- 4. 按钮动效：hover 扫光 / 按压下沉 / 键盘焦点环 ---------- */
+html[data-skin="stone"] button::before,
+html[data-skin="stone"] .v6-portal .btn::before{
+  content:'' !important;display:block !important;position:absolute !important;top:0 !important;left:-130% !important;
+  width:70% !important;height:100% !important;pointer-events:none !important;
+  background:linear-gradient(100deg,transparent 0%,rgba(255,248,226,.14) 40%,rgba(255,248,226,.28) 50%,rgba(255,248,226,.14) 60%,transparent 100%) !important;
+  transform:skewX(-20deg) !important;opacity:0 !important;animation:none !important;
+  transition:left .55s var(--v6-ease), opacity .16s linear !important;
+}
+html[data-skin="stone"] button:hover:not(:disabled)::before,
+html[data-skin="stone"] .v6-portal .btn:hover::before{left:155% !important;opacity:1 !important;}
+html[data-skin="stone"] button:active:not(:disabled),
+html[data-skin="stone"] .v6-portal .btn:active{
+  transform:translateY(1px) scale(.972) !important;
+  box-shadow:0 3px 10px rgba(0,0,0,.62), inset 0 2px 6px rgba(0,0,0,.5) !important;
+  transition:transform .07s linear, box-shadow .07s linear !important;
+}
+html[data-skin="stone"] button:focus-visible{
+  outline:2px solid rgba(234,216,168,.72) !important;outline-offset:2px !important;
+}
+html[data-skin="stone"] .v6-portal .btn{overflow:hidden !important;}
+
+/* ---------- 5. 下拉（select）：自绘箭头 + hover/focus 反馈 ---------- */
+html[data-skin="stone"] select{
+  appearance:none !important;-webkit-appearance:none !important;
+  padding-right:30px !important;
+  cursor:pointer !important;
+  background-image:
+    linear-gradient(180deg,rgba(10,13,13,.84),rgba(5,8,8,.90)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23C8A961' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  background-repeat:no-repeat,no-repeat !important;
+  background-position:0 0,right 10px center !important;
+  background-size:auto,10px 6px !important;
+  transition:border-color .2s linear, box-shadow .2s linear, transform .18s var(--v6-ease) !important;
+}
+html[data-skin="stone"] select:hover{border-color:rgba(234,216,168,.48) !important;}
+
+/* ---------- 6. 输出窗口（dock）：展开/收起改为高度+透明度过渡，新输出闪一下 ---------- */
+html[data-skin="stone"] #dock{transition:box-shadow .3s ease !important;}
+html[data-skin="stone"] #dock pre{
+  display:block !important;max-height:240px !important;opacity:1 !important;overflow:hidden !important;
+  transition:max-height .36s var(--v6-ease), opacity .26s linear, padding .3s var(--v6-ease) !important;
+}
+html[data-skin="stone"] #dock.min pre{
+  display:block !important;max-height:0 !important;opacity:0 !important;
+  padding-top:0 !important;padding-bottom:0 !important;
+}
+html[data-skin="stone"] #dock .bar{transition:background .24s var(--v6-ease), color .2s linear !important;}
+html[data-skin="stone"] #dock.v6-flash .bar{animation:v6barflash .9s var(--v6-ease) both !important;}
+@keyframes v6barflash{0%{background:rgba(234,216,168,.20)}100%{background:transparent}}
+
+/* ---------- 7. 运维中心子面板：统一淡入 ---------- */
+html[data-skin="stone"] .ops-pane{animation:v6fade .32s cubic-bezier(.22,.61,.36,1) both !important;}
+
+/* ---------- 8. 落地页账号菜单：条目错峰入场；关闭时先播退场再隐藏 ---------- */
+html[data-skin="stone"] .user-menu:not(.hide) > *{animation:v6menuitem .28s var(--v6-ease) both !important;}
+html[data-skin="stone"] .user-menu:not(.hide) > *:nth-child(1){animation-delay:.03s !important;}
+html[data-skin="stone"] .user-menu:not(.hide) > *:nth-child(2){animation-delay:.07s !important;}
+html[data-skin="stone"] .user-menu:not(.hide) > *:nth-child(3){animation-delay:.11s !important;}
+html[data-skin="stone"] .user-menu:not(.hide) > *:nth-child(4){animation-delay:.15s !important;}
+html[data-skin="stone"] .user-menu:not(.hide) > *:nth-child(5){animation-delay:.19s !important;}
+html[data-skin="stone"] .user-menu.menu-closing{display:block !important;}
+@keyframes v6menuitem{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:none}}
+html[data-skin="stone"] .msg{animation:v6fade .28s var(--v6-ease) both !important;}
+
+/* ---------- 9. 无障碍 ---------- */
+@media (prefers-reduced-motion: reduce){
+  html[data-skin="stone"] .card.v6-lift,
+  html[data-skin="stone"] .card.v6-push{transform:none !important;}
+  html[data-skin="stone"] button::before,
+  html[data-skin="stone"] .v6-portal .btn::before{display:none !important;}
+  html[data-skin="stone"] .user-menu:not(.hide) > *{animation:none !important;}
+  html[data-skin="stone"] #dock pre{transition:none !important;}
+}
+
+</style>
+<!--STONE-V7-END-->
+<style id="skin-v7c">
+/* ---------- v7c：dock 层级高于飘起的卡片 ---------- */
+html[data-skin="stone"] #dock{z-index:20 !important;}
+html[data-skin="stone"] .card.v6-lift{z-index:8 !important;}
+</style>
+<!--STONE-V9-START-->
+<style id="skin-v9">
+/* ====================================================================
+   STONE v9 · 去掉"挤开"、金边加粗做金属厚度、过渡更顺滑
+   ==================================================================== */
+
+/* ---------- 1. 不再挤开周边卡片：悬浮卡片只抬高层级 ---------- */
+html[data-skin="stone"] .card.v6-push{
+  transform:none !important;
+  transition:none !important;
+}
+html[data-skin="stone"] .card.v6-lift{
+  z-index:30 !important;
+  transform:translate3d(0,-8px,0) scale(1.018) !important;
+}
+
+/* ---------- 2. 金边加粗 + 金属厚度（2px 金边 + 内侧 1px 暗线 + 外侧微光） ---------- */
+html[data-skin="stone"] .card::after,
+html[data-skin="stone"] .gate-card::after,
+html[data-skin="stone"] .user-menu::after,
+html[data-skin="stone"] .globalbar::after{
+  padding:2px !important;
+  background:linear-gradient(155deg,
+    #FFF6DC 0%, #EBD49A 12%, #C8A961 30%, #8E7232 55%, #5A4619 78%, #2A200A 100%) !important;
+}
+html[data-skin="stone"] .card,
+html[data-skin="stone"] .gate-card,
+html[data-skin="stone"] .user-menu,
+html[data-skin="stone"] .globalbar{
+  box-shadow:
+    0 0 0 1px rgba(200,169,97,.12),
+    0 18px 40px rgba(0,0,0,.58),
+    inset 0 0 0 3px rgba(0,0,0,.46),
+    inset 0 1px 0 rgba(255,244,214,.16),
+    inset 0 0 36px rgba(0,0,0,.42) !important;
+}
+html[data-skin="stone"] .card.v6-lift{
+  box-shadow:
+    0 0 0 1px rgba(234,216,168,.20),
+    0 0 34px rgba(200,169,97,.18),
+    0 38px 78px rgba(0,0,0,.82),
+    inset 0 0 0 3px rgba(0,0,0,.46),
+    inset 0 1px 0 rgba(255,244,214,.24),
+    inset 0 0 40px rgba(0,0,0,.44) !important;
+}
+
+/* ---------- 3. 过渡更顺滑：卡片悬浮/落回统一曲线与时长 ---------- */
+html[data-skin="stone"] .card,
+html[data-skin="stone"] .gate-card,
+html[data-skin="stone"] .user-menu,
+html[data-skin="stone"] .globalbar{
+  transition:
+    transform .46s cubic-bezier(.22,.61,.36,1),
+    box-shadow .46s cubic-bezier(.22,.61,.36,1),
+    background .3s linear,
+    border-color .3s linear !important;
+}
+html[data-skin="stone"] .card.v6-lift{
+  transition:
+    transform .46s cubic-bezier(.22,.61,.36,1),
+    box-shadow .46s cubic-bezier(.22,.61,.36,1),
+    background .3s linear !important;
+}
+html[data-skin="stone"] .card::before{
+  transition:left .9s cubic-bezier(.22,.61,.36,1), opacity .28s linear !important;
+}
+
+/* ---------- 4. 侧栏折叠/展开：宽度、标题、菜单项全部走过渡 ---------- */
+html[data-skin="stone"] aside{
+  transition:
+    width .46s cubic-bezier(.22,.61,.36,1),
+    flex-basis .46s cubic-bezier(.22,.61,.36,1),
+    padding .46s cubic-bezier(.22,.61,.36,1),
+    background .3s linear !important;
+}
+html[data-skin="stone"] .aside-head h1{
+  max-height:64px !important;overflow:hidden !important;
+  transition:opacity .3s linear, max-height .46s cubic-bezier(.22,.61,.36,1), margin .46s cubic-bezier(.22,.61,.36,1) !important;
+}
+html[data-skin="stone"] .shell.nav-collapsed .aside-head h1{
+  display:block !important;opacity:0 !important;max-height:0 !important;margin:0 !important;pointer-events:none !important;
+}
+html[data-skin="stone"] nav button{
+  max-height:46px !important;overflow:hidden !important;
+  transition:
+    background .25s linear, color .22s linear,
+    transform .34s cubic-bezier(.22,.61,.36,1),
+    opacity .3s linear,
+    max-height .46s cubic-bezier(.22,.61,.36,1),
+    padding .46s cubic-bezier(.22,.61,.36,1) !important;
+}
+html[data-skin="stone"] .shell.nav-collapsed .nav-group:not(.on) button{
+  display:block !important;opacity:0 !important;max-height:0 !important;
+  padding-top:0 !important;padding-bottom:0 !important;pointer-events:none !important;
+}
+html[data-skin="stone"] .side-foot #who{
+  max-height:44px !important;overflow:hidden !important;
+  transition:opacity .3s linear, max-height .46s cubic-bezier(.22,.61,.36,1) !important;
+}
+html[data-skin="stone"] .shell.nav-collapsed .side-foot #who{
+  display:block !important;opacity:0 !important;max-height:0 !important;pointer-events:none !important;
+}
+html[data-skin="stone"] .nav-collapse svg{transition:transform .46s cubic-bezier(.22,.61,.36,1) !important;}
+html[data-skin="stone"] .nav-group-title{transition:color .25s linear, letter-spacing .4s cubic-bezier(.22,.61,.36,1) !important;}
+
+/* ---------- 5. 账号菜单开合更顺 ---------- */
+html[data-skin="stone"] .user-menu:not(.hide):not(.menu-closing){
+  animation:v6menupop .34s cubic-bezier(.22,.61,.36,1) both !important;
+}
+html[data-skin="stone"] .user-menu.menu-closing{
+  animation:v6menuclose .24s cubic-bezier(.4,0,.2,1) both !important;
+}
+html[data-skin="stone"] .user-menu:not(.hide) > *{animation:v6menuitem .34s cubic-bezier(.22,.61,.36,1) both !important;}
+
+@media (prefers-reduced-motion: reduce){
+  html[data-skin="stone"] .card,
+  html[data-skin="stone"] .card.v6-lift,
+  html[data-skin="stone"] aside,
+  html[data-skin="stone"] nav button,
+  html[data-skin="stone"] .aside-head h1,
+  html[data-skin="stone"] .side-foot #who{transition:none !important;}
+}
+
+</style>
+<!--STONE-V9-END-->
+<style id="skin-v9b">
+/* ---------- v9b：移除 v3 遗留的卡片入场动画（特异性高于 .card，会压住 hover/落回过渡） ---------- */
+html[data-skin="stone"] .grid > .card:nth-child(n),
+html[data-skin="stone"] .card{animation:none !important;}
+</style>
+<!--STONE-V10-START-->
+<style id="skin-v10">
+/* ====================================================================
+   STONE v10 · 修滚动容器溢出：pre 滚动时内容会画到框外
+   根因：滚动容器上同时叠了 backdrop-filter 与伪元素金边（mask-composite），
+         滚动时裁剪失效，内容被画到盒子外面（实测 scrollTop=80 即可复现）。
+   修法：pre 改用不透明底 + 实色金线，去掉 backdrop-filter 与伪元素。
+   ==================================================================== */
+html[data-skin="stone"] pre{
+  position:static !important;
+  backdrop-filter:none !important;
+  -webkit-backdrop-filter:none !important;
+  background:#0A0E0D !important;
+  border:1px solid rgba(200,169,97,.26) !important;
+  border-radius:10px !important;
+  box-shadow:inset 0 2px 10px rgba(0,0,0,.55) !important;
+  overflow:auto !important;
+  isolation:isolate;
+}
+html[data-skin="stone"] pre::after,
+html[data-skin="stone"] pre::before{
+  display:none !important;
+  content:none !important;
+}
+/* 滚动条贴边不压字 */
+html[data-skin="stone"] pre{scrollbar-gutter:stable;}
+
+</style>
+<!--STONE-V10-END-->
+<!--STONE-V11-START-->
+<style id="skin-v11">
+/* ====================================================================
+   STONE v11 · 性能：动画流畅度优化（电脑端）
+   1) 去掉全屏 filter:blur() 极光层，改为固定合成层 + 只动 transform
+   2) 去掉大面积 backdrop-filter（每帧都要重算背景模糊，是卡顿主因）
+   3) 扫光从 left 改为 transform（left 会触发布局）
+   4) 背景渐变从 body(background-attachment:fixed) 移到固定层，滚动不再重绘
+   ==================================================================== */
+
+/* ---------- 1. 背景与极光 ---------- */
+html[data-skin="stone"] body{
+  background-image:none !important;
+  background-attachment:scroll !important;
+  background-color:#070E0C !important;
+}
+html[data-skin="stone"] .v6-aurora{
+  position:fixed !important;inset:0 !important;z-index:-1 !important;pointer-events:none !important;
+  filter:none !important;
+  background:
+    radial-gradient(120% 90% at 8% -12%, rgba(74,112,100,.24), transparent 58%),
+    radial-gradient(80% 60% at 94% 2%, rgba(190,158,88,.09), transparent 60%),
+    radial-gradient(90% 80% at 50% 118%, rgba(2,7,6,.92), transparent 62%),
+    linear-gradient(180deg,#0E1E1A 0%,#091613 46%,#050C0A 100%) !important;
+  animation:none !important;
+}
+html[data-skin="stone"] .v6-aurora::before{
+  content:'' !important;position:absolute !important;inset:-25% !important;
+  background:
+    radial-gradient(36% 30% at 24% 30%, rgba(64,108,96,.22), transparent 70%),
+    radial-gradient(30% 26% at 76% 66%, rgba(168,138,74,.10), transparent 70%),
+    radial-gradient(26% 22% at 52% 12%, rgba(52,92,82,.16), transparent 70%) !important;
+  animation:v6drift 38s ease-in-out infinite alternate !important;
+  will-change:transform;
+}
+/* 颗粒层用 mix-blend-mode，全屏混合很贵，直接关掉 */
+html[data-skin="stone"] .ios-grain{display:none !important;}
+
+/* ---------- 2. 去掉大面积 backdrop-filter，卡片改更实的黑 ---------- */
+html[data-skin="stone"] .card,
+html[data-skin="stone"] .gate-card,
+html[data-skin="stone"] .user-menu,
+html[data-skin="stone"] .stat > div,
+html[data-skin="stone"] .gb-item,
+html[data-skin="stone"] .globalbar,
+html[data-skin="stone"] .tag,
+html[data-skin="stone"] .badge,
+html[data-skin="stone"] .pill,
+html[data-skin="stone"] .tbl,
+html[data-skin="stone"] a.entry,
+html[data-skin="stone"] .placeholder,
+html[data-skin="stone"] button,
+html[data-skin="stone"] input,
+html[data-skin="stone"] select,
+html[data-skin="stone"] textarea,
+html[data-skin="stone"] .ios-toast,
+html[data-skin="stone"] aside,
+html[data-skin="stone"] #dock,
+html[data-skin="stone"] .gate,
+html[data-skin="stone"] .v6-portal .stat,
+html[data-skin="stone"] .v6-portal .btn{
+  backdrop-filter:none !important;
+  -webkit-backdrop-filter:none !important;
+}
+html[data-skin="stone"] .card,
+html[data-skin="stone"] .gate-card,
+html[data-skin="stone"] .user-menu,
+html[data-skin="stone"] .globalbar,
+html[data-skin="stone"] .stat > div,
+html[data-skin="stone"] .gb-item,
+html[data-skin="stone"] .tag,
+html[data-skin="stone"] .badge,
+html[data-skin="stone"] .pill,
+html[data-skin="stone"] .tbl,
+html[data-skin="stone"] a.entry,
+html[data-skin="stone"] .placeholder,
+html[data-skin="stone"] .v6-portal .stat{
+  background:linear-gradient(180deg,rgba(12,16,15,.90),rgba(5,8,8,.94)) !important;
+}
+html[data-skin="stone"] button,
+html[data-skin="stone"] .v6-portal .btn{
+  background:linear-gradient(180deg,rgba(14,18,17,.92),rgba(6,9,9,.96)) !important;
+}
+html[data-skin="stone"] .gate{background:rgba(4,9,8,.86) !important;}
+
+/* ---------- 3. 扫光改 transform（不触发布局） ---------- */
+html[data-skin="stone"] .card::before{
+  left:0 !important;
+  transform:translate3d(-210%,0,0) skewX(-18deg) !important;
+  will-change:transform, opacity;
+  transition:transform .9s cubic-bezier(.22,.61,.36,1), opacity .28s linear !important;
+}
+html[data-skin="stone"] .card:hover::before,
+html[data-skin="stone"] .card.v6-lift::before{
+  left:0 !important;
+  transform:translate3d(260%,0,0) skewX(-18deg) !important;
+  opacity:1 !important;
+}
+html[data-skin="stone"] button::before,
+html[data-skin="stone"] .v6-portal .btn::before{
+  left:0 !important;
+  transform:translate3d(-190%,0,0) skewX(-20deg) !important;
+  will-change:transform, opacity;
+  transition:transform .55s cubic-bezier(.22,.61,.36,1), opacity .16s linear !important;
+}
+html[data-skin="stone"] button:hover:not(:disabled)::before,
+html[data-skin="stone"] .v6-portal .btn:hover::before{
+  left:0 !important;
+  transform:translate3d(225%,0,0) skewX(-20deg) !important;
+  opacity:1 !important;
+}
+
+</style>
+<!--STONE-V11-END-->
+<!--STONE-V12A-START-->
+<style id="skin-v12a">
+/* ====================================================================
+   STONE v12 · 金属边框：拉丝鎏金 + 银色高光
+   层次（由上到下）：拉丝细纹 → 高光带 → 银白起点 + 鎏金主色
+   ==================================================================== */
+html[data-skin="stone"]{
+  --v12-metal:
+    repeating-linear-gradient(115deg, rgba(255,255,255,.24) 0 1px, rgba(0,0,0,.20) 1px 2px),
+    linear-gradient(155deg, rgba(255,255,255,.62) 0%, rgba(255,255,255,0) 15%, rgba(255,255,255,.30) 30%, rgba(255,255,255,0) 42%, rgba(255,255,255,.16) 58%, rgba(0,0,0,.30) 100%),
+    linear-gradient(155deg, #F2F5F7 0%, #D5DCE2 4%, #F7E9B8 10%, #EDC972 20%, #D4A84B 36%, #A9812D 56%, #6C4F17 78%, #2C2009 100%);
+  --v12-metal-hi:
+    repeating-linear-gradient(115deg, rgba(255,255,255,.28) 0 1px, rgba(0,0,0,.14) 1px 2px),
+    linear-gradient(155deg, rgba(255,255,255,.72) 0%, rgba(255,255,255,0) 14%, rgba(255,255,255,.38) 28%, rgba(255,255,255,0) 40%, rgba(255,255,255,.22) 56%, rgba(0,0,0,.22) 100%),
+    linear-gradient(155deg, #FFFFFF 0%, #E3E9EE 4%, #FFF3CC 10%, #F5D785 20%, #DDB453 36%, #B58B32 56%, #7A5A1C 78%, #33260B 100%);
+}
+/* 大容器：3px 金属边 */
+html[data-skin="stone"] .card::after,
+html[data-skin="stone"] .gate-card::after,
+html[data-skin="stone"] .user-menu::after,
+html[data-skin="stone"] .globalbar::after{
+  padding:3px !important;
+  background:var(--v12-metal) !important;
+}
+/* 小元件：2px 金属边 */
+html[data-skin="stone"] .stat > div::after,
+html[data-skin="stone"] .gb-item::after,
+html[data-skin="stone"] .tag::after,
+html[data-skin="stone"] .badge::after,
+html[data-skin="stone"] .pill::after,
+html[data-skin="stone"] .tbl::after,
+html[data-skin="stone"] a.entry::after,
+html[data-skin="stone"] .placeholder::after,
+html[data-skin="stone"] .v6-portal .stat::after{
+  padding:2px !important;
+  background:var(--v12-metal) !important;
+}
+/* 按钮：1px 金属边 */
+html[data-skin="stone"] button::after,
+html[data-skin="stone"] .v6-portal .btn::after{
+  background:var(--v12-metal) !important;
+}
+/* hover / 抬起：切到更亮的一档 */
+html[data-skin="stone"] .card:hover::after,
+html[data-skin="stone"] .card.v6-lift::after,
+html[data-skin="stone"] .gate-card:hover::after,
+html[data-skin="stone"] .user-menu:hover::after,
+html[data-skin="stone"] button:hover:not(:disabled)::after,
+html[data-skin="stone"] .v6-portal .btn:hover::after,
+html[data-skin="stone"] .stat > div:hover::after,
+html[data-skin="stone"] .v6-portal .stat:hover::after{
+  background:var(--v12-metal-hi) !important;
+}
+
+</style>
+<!--STONE-V12A-END-->
+<!--STONE-V13-START-->
+<style id="skin-v13">
+/* ====================================================================
+   STONE v13 · 银线：更细、更亮、沿边框方向螺旋渐进 + 泛光
+   做法：把"银白"从整块线性渐变改成锥形渐变（绕中心一圈），
+        高光沿边框方向走；亮处接近纯白并带泛光，暗处让出鎏金。
+   ==================================================================== */
+@property --v13-angle{ syntax:'<angle>'; inherits:false; initial-value:210deg; }
+
+html[data-skin="stone"]{
+  /* 静态：银线沿边渐进（两段亮带 + 渐隐），底下仍是鎏金 */
+  --v13-metal:
+    repeating-linear-gradient(115deg, rgba(255,255,255,.30) 0 1px, rgba(0,0,0,.24) 1px 2px),
+    conic-gradient(from var(--v13-angle) at 50% 50%,
+      rgba(255,255,255,.96) 0deg,
+      rgba(236,242,247,.86) 9deg,
+      rgba(190,200,208,.34) 24deg,
+      rgba(255,255,255,0) 44deg,
+      rgba(255,255,255,.52) 76deg,
+      rgba(214,222,229,.24) 96deg,
+      rgba(255,255,255,0) 122deg,
+      rgba(0,0,0,.34) 186deg,
+      rgba(255,255,255,.26) 244deg,
+      rgba(0,0,0,.30) 306deg,
+      rgba(255,255,255,.96) 360deg),
+    linear-gradient(155deg, #F7E9B8 0%, #EDC972 18%, #D4A84B 36%, #A9812D 58%, #6C4F17 80%, #2C2009 100%);
+  --v13-metal-hi:
+    repeating-linear-gradient(115deg, rgba(255,255,255,.34) 0 1px, rgba(0,0,0,.18) 1px 2px),
+    conic-gradient(from var(--v13-angle) at 50% 50%,
+      rgba(255,255,255,1) 0deg,
+      rgba(244,248,251,.94) 12deg,
+      rgba(206,215,223,.42) 30deg,
+      rgba(255,255,255,0) 54deg,
+      rgba(255,255,255,.66) 88deg,
+      rgba(226,233,239,.30) 112deg,
+      rgba(255,255,255,0) 140deg,
+      rgba(0,0,0,.26) 200deg,
+      rgba(255,255,255,.34) 258deg,
+      rgba(0,0,0,.22) 316deg,
+      rgba(255,255,255,1) 360deg),
+    linear-gradient(155deg, #FFF3CC 0%, #F5D785 18%, #DDB453 36%, #B58B32 58%, #7A5A1C 80%, #33260B 100%);
+}
+/* 金属环：静态用 --v13-metal；悬浮时高光沿边框缓慢旋转（螺旋渐进） */
+html[data-skin="stone"] .card::after,
+html[data-skin="stone"] .gate-card::after,
+html[data-skin="stone"] .user-menu::after,
+html[data-skin="stone"] .globalbar::after,
+html[data-skin="stone"] .stat > div::after,
+html[data-skin="stone"] .gb-item::after,
+html[data-skin="stone"] .tag::after,
+html[data-skin="stone"] .badge::after,
+html[data-skin="stone"] .pill::after,
+html[data-skin="stone"] .tbl::after,
+html[data-skin="stone"] a.entry::after,
+html[data-skin="stone"] .placeholder::after,
+html[data-skin="stone"] button::after,
+html[data-skin="stone"] .v6-portal .stat::after,
+html[data-skin="stone"] .v6-portal .btn::after{
+  background:var(--v13-metal) !important;
+}
+html[data-skin="stone"] .card:hover::after,
+html[data-skin="stone"] .card.v6-lift::after,
+html[data-skin="stone"] .gate-card:hover::after,
+html[data-skin="stone"] .user-menu:hover::after,
+html[data-skin="stone"] .globalbar:hover::after,
+html[data-skin="stone"] .stat > div:hover::after,
+html[data-skin="stone"] .v6-portal .stat:hover::after,
+html[data-skin="stone"] button:hover:not(:disabled)::after,
+html[data-skin="stone"] .v6-portal .btn:hover::after{
+  background:var(--v13-metal-hi) !important;
+  animation:v13spin 3.2s linear infinite;
+}
+@keyframes v13spin{ to{ --v13-angle:570deg; } }
+
+/* 泛光：外圈微光 + 内侧一线亮边 */
+html[data-skin="stone"] .card,
+html[data-skin="stone"] .gate-card,
+html[data-skin="stone"] .user-menu,
+html[data-skin="stone"] .globalbar{
+  box-shadow:
+    0 0 0 1px rgba(255,248,226,.10),
+    0 0 18px rgba(234,216,168,.16),
+    0 18px 40px rgba(0,0,0,.58),
+    inset 0 0 0 3px rgba(0,0,0,.46),
+    inset 0 1px 0 rgba(255,248,226,.22),
+    inset 0 0 36px rgba(0,0,0,.42) !important;
+}
+html[data-skin="stone"] .card.v6-lift{
+  box-shadow:
+    0 0 0 1px rgba(255,248,226,.18),
+    0 0 26px rgba(234,216,168,.26),
+    0 0 44px rgba(200,169,97,.20),
+    0 38px 78px rgba(0,0,0,.82),
+    inset 0 0 0 3px rgba(0,0,0,.46),
+    inset 0 1px 0 rgba(255,248,226,.30),
+    inset 0 0 40px rgba(0,0,0,.44) !important;
+}
+@media (prefers-reduced-motion: reduce){
+  html[data-skin="stone"] .card:hover::after,
+  html[data-skin="stone"] .card.v6-lift::after,
+  html[data-skin="stone"] button:hover:not(:disabled)::after,
+  html[data-skin="stone"] .v6-portal .btn:hover::after{animation:none !important;}
+}
+
+</style>
+<!--STONE-V13-END-->
+<style id="skin-v13b">/* v13b：金属环伪元素在 v6 里有 animation:none !important，这里必须用 !important 才能起旋转 */
+html[data-skin="stone"] .card:hover::after,
+html[data-skin="stone"] .card.v6-lift::after,
+html[data-skin="stone"] .gate-card:hover::after,
+html[data-skin="stone"] .user-menu:hover::after,
+html[data-skin="stone"] .globalbar:hover::after,
+html[data-skin="stone"] .stat > div:hover::after,
+html[data-skin="stone"] .v6-portal .stat:hover::after,
+html[data-skin="stone"] button:hover:not(:disabled)::after,
+html[data-skin="stone"] .v6-portal .btn:hover::after{
+  animation:v13spin 3.2s linear infinite !important;
+}
+@media (prefers-reduced-motion: reduce){
+  html[data-skin="stone"] .card:hover::after,
+  html[data-skin="stone"] .card.v6-lift::after,
+  html[data-skin="stone"] .gate-card:hover::after,
+  html[data-skin="stone"] .user-menu:hover::after,
+  html[data-skin="stone"] .globalbar:hover::after,
+  html[data-skin="stone"] .stat > div:hover::after,
+  html[data-skin="stone"] .v6-portal .stat:hover::after,
+  html[data-skin="stone"] button:hover:not(:disabled)::after,
+  html[data-skin="stone"] .v6-portal .btn:hover::after{
+    animation:none !important;
+  }
+}
+</style>
+<style id="skin-v13c">/* v13c：把金属渐变变量下沉到金属环伪元素自身，
+   否则 var(--v13-angle) 会在根元素上就被解析，伪元素上的旋转动画改不动它 */
+html[data-skin="stone"] .card::after,
+html[data-skin="stone"] .gate-card::after,
+html[data-skin="stone"] .user-menu::after,
+html[data-skin="stone"] .globalbar::after,
+html[data-skin="stone"] .stat > div::after,
+html[data-skin="stone"] .gb-item::after,
+html[data-skin="stone"] .tag::after,
+html[data-skin="stone"] .badge::after,
+html[data-skin="stone"] .pill::after,
+html[data-skin="stone"] .tbl::after,
+html[data-skin="stone"] a.entry::after,
+html[data-skin="stone"] .placeholder::after,
+html[data-skin="stone"] button::after,
+html[data-skin="stone"] .v6-portal .stat::after,
+html[data-skin="stone"] .v6-portal .btn::after{
+  --v13-base:
+    repeating-linear-gradient(115deg, rgba(255,255,255,.30) 0 1px, rgba(0,0,0,.24) 1px 2px),
+    conic-gradient(from var(--v13-angle) at 50% 50%,
+      rgba(255,255,255,.96) 0deg, rgba(236,242,247,.86) 9deg, rgba(190,200,208,.34) 24deg,
+      rgba(255,255,255,0) 44deg, rgba(255,255,255,.52) 76deg, rgba(214,222,229,.24) 96deg,
+      rgba(255,255,255,0) 122deg, rgba(0,0,0,.34) 186deg, rgba(255,255,255,.26) 244deg,
+      rgba(0,0,0,.30) 306deg, rgba(255,255,255,.96) 360deg),
+    linear-gradient(155deg, #F7E9B8 0%, #EDC972 18%, #D4A84B 36%, #A9812D 58%, #6C4F17 80%, #2C2009 100%);
+  --v13-hi:
+    repeating-linear-gradient(115deg, rgba(255,255,255,.34) 0 1px, rgba(0,0,0,.18) 1px 2px),
+    conic-gradient(from var(--v13-angle) at 50% 50%,
+      rgba(255,255,255,1) 0deg, rgba(244,248,251,.94) 12deg, rgba(206,215,223,.42) 30deg,
+      rgba(255,255,255,0) 54deg, rgba(255,255,255,.66) 88deg, rgba(226,233,239,.30) 112deg,
+      rgba(255,255,255,0) 140deg, rgba(0,0,0,.26) 200deg, rgba(255,255,255,.34) 258deg,
+      rgba(0,0,0,.22) 316deg, rgba(255,255,255,1) 360deg),
+    linear-gradient(155deg, #FFF3CC 0%, #F5D785 18%, #DDB453 36%, #B58B32 58%, #7A5A1C 80%, #33260B 100%);
+  background:var(--v13-base) !important;
+}
+html[data-skin="stone"] .card:hover::after,
+html[data-skin="stone"] .card.v6-lift::after,
+html[data-skin="stone"] .gate-card:hover::after,
+html[data-skin="stone"] .user-menu:hover::after,
+html[data-skin="stone"] .globalbar:hover::after,
+html[data-skin="stone"] .stat > div:hover::after,
+html[data-skin="stone"] .v6-portal .stat:hover::after,
+html[data-skin="stone"] button:hover:not(:disabled)::after,
+html[data-skin="stone"] .v6-portal .btn:hover::after{
+  background:var(--v13-hi) !important;
+  animation:v13spin 3.2s linear infinite !important;
+}
+@media (prefers-reduced-motion: reduce){
+html[data-skin="stone"] .card:hover::after,
+html[data-skin="stone"] .card.v6-lift::after,
+html[data-skin="stone"] .gate-card:hover::after,
+html[data-skin="stone"] .user-menu:hover::after,
+html[data-skin="stone"] .globalbar:hover::after,
+html[data-skin="stone"] .stat > div:hover::after,
+html[data-skin="stone"] .v6-portal .stat:hover::after,
+html[data-skin="stone"] button:hover:not(:disabled)::after,
+html[data-skin="stone"] .v6-portal .btn:hover::after{
+    animation:none !important;
+  }
+}
+</style>
+<!--STONE-V30-START-->
+<style id="skin-v30">
+/* ====================================================================
+   STONE v30 · 滚动容器上的金属环不再跟着内容滚走
+   根因：.tbl 自身就是 overflow:auto 的滚动容器，而金属环是 position:absolute
+        的 ::after —— 绝对定位的后代属于可滚动内容，会随内容一起滚动。
+        实测（t-admin 表横向滚 150px）：左边框整条消失、上下边框被截断。
+   修法：JS 在 .tbl 外层套一个不滚动的 .v30-frame，金属环挂到外框上；
+        .tbl 保留最大高度与滚动，但不再自带环。
+   ==================================================================== */
+@property --v30-angle{ syntax:'<angle>'; inherits:false; initial-value:210deg; }
+
+html[data-skin="stone"] .v30-frame{
+  position:relative !important;
+  border-radius:10px !important;
+  overflow:hidden !important;
+  border:1px solid transparent !important;
+  background:linear-gradient(180deg,rgba(12,16,15,.90),rgba(5,8,8,.94)) !important;
+  box-shadow:0 0 0 1px rgba(255,248,226,.10), 0 0 18px rgba(234,216,168,.16) !important;
+}
+html[data-skin="stone"] .v30-frame::after{
+  content:'' !important;display:block !important;position:absolute !important;inset:0 !important;
+  border-radius:inherit !important;padding:2px !important;
+  background:var(--v30-base) !important;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0) !important;
+  -webkit-mask-composite:xor !important;mask-composite:exclude !important;
+  pointer-events:none !important;opacity:1 !important;animation:none !important;
+}
+html[data-skin="stone"] .v30-frame:hover::after{
+  animation:v41spin 3.2s linear infinite !important;
+}
+
+
+/* 内层表格只负责滚动，不再自带环 */
+html[data-skin="stone"] .v30-frame > .tbl{
+  border:0 !important;border-radius:0 !important;background:transparent !important;box-shadow:none !important;
+}
+html[data-skin="stone"] .v30-frame > .tbl::after{
+  display:none !important;content:none !important;
+}
+@media (prefers-reduced-motion: reduce){
+  html[data-skin="stone"] .v30-frame:hover::after{animation:none !important;}
+}
+</style>
+<!--STONE-V30-END-->
+<!--STONE-V30A-START-->
+<style id="skin-v30a">
+/* ====================================================================
+   STONE v30（控制台）· 极繁过场与加载动画
+   主题元素：联珠环 / 菱形芯 / 拉丝鎏金扫线
+   ==================================================================== */
+
+/* ---------- 1. 刷新加载器：联珠环 + 菱形芯 ---------- */
+html[data-skin="stone"] .v30-spin{display:inline-block;position:relative;width:16px;height:16px;
+  vertical-align:-3px;margin-right:8px;opacity:0;transition:opacity .2s linear}
+html[data-skin="stone"] .v30-spin.on{opacity:1}
+html[data-skin="stone"] .v30-spin::before{content:'';position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 0deg,transparent 0 58%,rgba(236,214,150,.85) 76%,#FFF6DC 90%,transparent 100%);
+  -webkit-mask:radial-gradient(circle,transparent 0 4.8px,#000 5.3px);
+          mask:radial-gradient(circle,transparent 0 4.8px,#000 5.3px);
+  animation:v30spin 1.05s linear infinite}
+html[data-skin="stone"] .v30-spin::after{content:'';position:absolute;left:50%;top:50%;
+  width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border:1px solid rgba(236,214,150,.92);
+  transform:rotate(45deg);animation:v30core 1.05s ease-in-out infinite}
+@keyframes v30spin{to{transform:rotate(360deg)}}
+@keyframes v30core{0%,100%{transform:rotate(45deg) scale(.66);opacity:.55}50%{transform:rotate(45deg) scale(1.12);opacity:1}}
+
+/* ---------- 2. 页签切换：内容上移淡入 + 顶部鎏金扫线 ---------- */
+html[data-skin="stone"] section.v30-tab-in{animation:v30tabIn .54s cubic-bezier(.22,.61,.36,1) both}
+@keyframes v30tabIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+html[data-skin="stone"] .v30-sweep{position:fixed;left:0;right:0;top:0;height:2px;z-index:95;
+  pointer-events:none;opacity:0;transform:translateX(-100%);
+  background:linear-gradient(90deg,transparent,rgba(236,214,150,.9) 28%,#FFF6DC 50%,rgba(236,214,150,.9) 72%,transparent)}
+html[data-skin="stone"] .v30-sweep.on{animation:v30sweep .95s cubic-bezier(.22,.61,.36,1) both}
+@keyframes v30sweep{0%{transform:translateX(-100%);opacity:1}70%{opacity:1}100%{transform:translateX(100%);opacity:0}}
+
+@media (prefers-reduced-motion: reduce){
+  html[data-skin="stone"] .v30-spin,html[data-skin="stone"] .v30-spin::before,
+  html[data-skin="stone"] .v30-spin::after,html[data-skin="stone"] section.v30-tab-in,
+  html[data-skin="stone"] .v30-sweep.on{animation:none !important;transition:none !important}
+}
+</style>
+<!--STONE-V30A-END-->
+<style id="skin-v41c">/* v41c · 金边质感：把"光照带"并进 v13 已有的那层锥形渐变（加宽加亮亮峰），   不新增图层 —— v41b 证明多一层锥形渐变会让悬浮从 33ms 涨到 50ms。   外圈微光用 box-shadow（静态，不逐帧重绘）。 */html[data-skin="stone"] .card::after,
+html[data-skin="stone"] .v30-frame::after{  --v13-base:    repeating-linear-gradient(115deg, rgba(255,255,255,.30) 0 1px, rgba(0,0,0,.24) 1px 2px),    conic-gradient(from var(--v13-angle) at 50% 50%,      rgba(255,255,255,.98) 0deg, rgba(240,245,249,.90) 8deg,      rgba(255,246,220,.62) 17deg, rgba(255,246,220,.30) 26deg,      rgba(190,200,208,.30) 36deg, rgba(255,255,255,0) 52deg,      rgba(255,255,255,.52) 78deg, rgba(214,222,229,.24) 98deg,      rgba(255,255,255,0) 124deg, rgba(0,0,0,.34) 186deg,      rgba(255,255,255,.26) 244deg, rgba(0,0,0,.30) 306deg,      rgba(255,255,255,.98) 360deg),    linear-gradient(155deg, #F7E9B8 0%, #EDC972 18%, #D4A84B 36%, #A9812D 58%, #6C4F17 80%, #2C2009 100%);  --v13-hi:    repeating-linear-gradient(115deg, rgba(255,255,255,.34) 0 1px, rgba(0,0,0,.18) 1px 2px),    conic-gradient(from var(--v13-angle) at 50% 50%,      rgba(255,255,255,1) 0deg, rgba(244,248,251,.96) 10deg,      rgba(255,246,220,.72) 20deg, rgba(255,246,220,.36) 30deg,      rgba(206,215,223,.36) 42deg, rgba(255,255,255,0) 58deg,      rgba(255,255,255,.66) 90deg, rgba(226,233,239,.30) 114deg,      rgba(255,255,255,0) 142deg, rgba(0,0,0,.26) 200deg,      rgba(255,255,255,.34) 258deg, rgba(0,0,0,.22) 316deg,      rgba(255,255,255,1) 360deg),    linear-gradient(155deg, #FFF3CC 0%, #F5D785 18%, #DDB453 36%, #B58B32 58%, #7A5A1C 80%, #33260B 100%);  background:var(--v13-base) !important;}@keyframes v41spin{ to{ --v13-angle:570deg; } }html[data-skin="stone"] .card:hover::after{  background:var(--v13-hi) !important;  animation:v41spin 3.2s linear infinite !important;}html[data-skin="stone"] .card{  box-shadow:    0 0 0 1px rgba(255,248,226,.14),    0 0 22px rgba(234,216,168,.22),    0 0 44px rgba(200,169,97,.12),    0 18px 40px rgba(0,0,0,.58),    inset 0 0 0 3px rgba(0,0,0,.46),    inset 0 1px 0 rgba(255,248,226,.24),    inset 0 0 36px rgba(0,0,0,.42) !important;}html[data-skin="stone"] .card:hover{  box-shadow:    0 0 0 1px rgba(255,248,226,.22),    0 0 30px rgba(234,216,168,.34),    0 0 58px rgba(200,169,97,.20),    0 24px 52px rgba(0,0,0,.66),    inset 0 0 0 3px rgba(0,0,0,.46),    inset 0 1px 0 rgba(255,248,226,.32),    inset 0 0 40px rgba(0,0,0,.44) !important;}@media (prefers-reduced-motion: reduce){  html[data-skin="stone"] .card:hover::after{animation:none !important}}</style></head>
+<body>
+<div class="v6-aurora" aria-hidden="true"></div>
+
+
+<!-- 登录 -->
+<section id="login" class="hide">
+  <div class="card">
+    <h2>服务器管理控制台</h2>
+    <p>ins-8cocev4a · 仅授权人员 · 操作全量审计</p>
+    <label for="u">账号</label><input id="u" autocomplete="username" placeholder="landadmin">
+    <label for="p">密码</label><input id="p" type="password" autocomplete="current-password" placeholder="••••••••">
+    <button id="loginBtn" type="button">登录</button>
+    <div class="err" id="loginErr"></div>
+  </div>
+</section>
+
+<!-- 控制台 -->
+<div id="app" class="shell hide">
+  <aside>
+    <div class="aside-head">
+      <h1>管理控制台<small>VM-0-17-tencentos</small></h1>
+      <button class="nav-collapse" id="navCollapse" type="button" title="收起 / 展开侧栏" aria-label="收起或展开侧栏"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+    </div>
+    <nav class="nav-groups">
+      <div class="nav-group" data-group="总览" data-first="server">
+        <div class="nav-group-title" role="button" tabindex="0" title="总览">总览</div>
+        <button data-tab="server" class="on">服务器总览</button>
+      </div>
+      <div class="nav-group" data-group="业务" data-first="yunran">
+        <div class="nav-group-title" role="button" tabindex="0" title="业务">业务</div>
+        <button data-tab="yunran">云染千纹</button>
+        <button data-tab="dsh">DeepSeek</button>
+      </div>
+      <div class="nav-group" data-group="运维" data-first="logs">
+        <div class="nav-group-title" role="button" tabindex="0" title="运维">运维</div>
+        <button data-tab="logs">服务器日志</button>
+        <button data-tab="ops">运维中心</button>
+      </div>
+      <div class="nav-group" data-group="安全审计" data-first="online">
+        <div class="nav-group-title" role="button" tabindex="0" title="安全审计">审计</div>
+        <button data-tab="online">在线会话</button>
+        <button data-tab="audit">操作日志</button>
+      </div>
+      <div class="nav-group" data-group="设置" data-first="apps">
+        <div class="nav-group-title" role="button" tabindex="0" title="设置">设置</div>
+        <button data-tab="apps">成员与权限</button>
+      </div>
+    </nav>
+    <div class="side-foot"><span id="who">—</span><br><button class="ghost" style="padding:0;border:0;background:none;color:#59b0ff;font-size:10.5px" onclick="logout()">退出登录</button></div>
+  </aside>
+
+  <main>
+    <header>
+      <h2 id="title">服务器总览</h2>
+      <div class="row"><span class="badge" id="hb">—</span><button type="button" onclick="refreshAll()">刷新</button></div>
+    </header>
+    <div class="globalbar" id="globalbar">
+      <span class="gb-item"><i class="dot" id="gb-dot"></i><b id="gb-health">—</b></span>
+      <span class="gb-item">主机 <b id="gb-host">—</b></span>
+      <span class="gb-item">磁盘 <b id="gb-disk">—</b></span>
+      <span class="gb-item">服务 <b id="gb-svc">—</b></span>
+      <span class="gb-item">构建 <b id="gb-build">—</b></span>
+      <span class="gb-item">拉闸 <b id="gb-maint">—</b></span>
+    </div>
+
+    <!-- ① 服务器 -->
+    <section id="tab-server">
+      <div class="card" id="vizCard" style="margin-bottom:12px">
+        <h3>资源可视化</h3>
+        <div class="viz-wrap">
+          <div class="viz-gauges">
+            <div class="gauge" id="g-mem">
+              <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="g-bg" cx="60" cy="60" r="50"/><circle class="g-fg" cx="60" cy="60" r="50"/></svg>
+              <div class="g-val">—</div><div class="g-lab">内存</div>
+            </div>
+            <div class="gauge" id="g-disk">
+              <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="g-bg" cx="60" cy="60" r="50"/><circle class="g-fg" cx="60" cy="60" r="50"/></svg>
+              <div class="g-val">—</div><div class="g-lab">磁盘</div>
+            </div>
+            <div class="gauge" id="g-load">
+              <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="g-bg" cx="60" cy="60" r="50"/><circle class="g-fg" cx="60" cy="60" r="50"/></svg>
+              <div class="g-val">—</div><div class="g-lab">负载 / 2 核</div>
+            </div>
+          </div>
+          <div class="viz-trend">
+            <div class="viz-h">采样趋势 · 内存与负载（<span id="spark-n">0</span> 个采样点）</div>
+            <svg id="spark" viewBox="0 0 300 88" preserveAspectRatio="none" aria-hidden="true">
+              <path id="spark-mem" d="" fill="none" stroke="#C8A961" stroke-width="2" vector-effect="non-scaling-stroke"/>
+              <path id="spark-load" d="" fill="none" stroke="#7FB6A0" stroke-width="2" vector-effect="non-scaling-stroke"/>
+            </svg>
+            <div class="viz-legend">
+              <span><i style="background:#C8A961"></i>内存占用 %</span>
+              <span><i style="background:#7FB6A0"></i>负载 1m</span>
+            </div>
+          </div>
+        </div>
+        <div class="svc-bar">
+          <div class="track"><div class="fill" id="svc-fill"></div></div>
+          <div class="lab" id="svc-lab">服务正常率读取中…</div>
+        </div>
+        <div class="viz-bars" id="viz-bars"></div>
+        <p class="viz-note">仪表与正常率取自 /admin/api/overview；柱状为最近 80 条审计记录的状态分布；趋势线是本机浏览器每次刷新时的采样（localStorage，最多 30 点），不是服务端历史数据。</p>
+      </div>
+
+      <div class="grid" style="margin-bottom:12px">
+        <div class="card"><h3>主机</h3><div class="stat">
+          <div><b id="o-host">—</b><span>主机名</span></div>
+          <div><b id="o-kernel">—</b><span>内核</span></div>
+          <div><b id="o-uptime">—</b><span>运行时长</span></div>
+        </div></div>
+        <div class="card"><h3>负载与资源</h3><div class="stat">
+          <div><b id="o-load">—</b><span>负载 1m</span></div>
+          <div><b id="o-mem">—</b><span>内存</span></div>
+          <div><b id="o-disk">—</b><span>磁盘</span></div>
+        </div></div>
+        <div class="card"><h3>服务矩阵</h3><div id="o-services" class="muted">加载中…</div></div>
+      </div>
+      <div class="grid" style="margin-bottom:12px">
+        <div class="card"><h3>安全态势</h3>
+          <pre id="sec" style="max-height:150px">加载中…</pre>
+          <div class="row" style="margin-top:10px">
+            <button onclick="loadSecurity()">刷新安全态势</button>
+            <button onclick="run('logins')">最近登录</button>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <button class="danger" onclick="allowOp('add')">锁定到当前 IP</button>
+            <button onclick="allowOp('clear')">清空允许名单</button>
+          </div>
+          <p class="muted" style="margin:8px 0 0">锁定后只有名单内 IP 能打开本控制台；清空则放行所有直连 IP。</p>
+          <div class="row" style="margin-top:8px">
+            <button onclick="unblockOp('one')">解封指定 IP</button>
+            <button onclick="unblockOp('all')">解封全部</button>
+          </div>
+          <p class="muted" style="margin:8px 0 0">登录失败封禁只挡登录接口本身，已登录会话不受牵连（2026-12-05 修复）；本人被锁时用这里解封。</p>
+        </div>
+        <div class="card"><h3>系统巡检</h3>
+          <div class="row">
+            <button onclick="run('firewall')">防火墙规则</button>
+            <button onclick="run('disk-top')">磁盘 Top</button>
+            <button onclick="run('updates')">更新检查</button>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button onclick="run('timers')">定时器</button>
+            <button onclick="run('cron')">定时任务</button>
+            <button onclick="run('logins')">登录记录</button>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:12px">
+        <h3>快捷巡检</h3>
+        <div class="row">
+          <button onclick="run('status')">服务状态</button>
+          <button onclick="run('disk')">磁盘明细</button>
+          <button onclick="run('memory')">内存明细</button>
+          <button onclick="run('ports')">监听端口</button>
+          <button onclick="run('processes')">进程 Top</button>
+          <button onclick="run('sysinfo')">内核信息</button>
+          <button onclick="run('uptime')">负载详情</button>
+        </div>
+        <p class="muted" style="margin:10px 0 0">构建号 <span id="o-build">—</span> · 数据库 <span id="o-db">—</span></p>
+      </div>
+      <div class="card" id="maintCard" style="margin-bottom:12px;border-color:rgba(245,185,66,.45)">
+        <h3>一键拉闸 · 停服维护</h3>
+        <div class="row">
+          <span class="s" id="maintBadge"><i style="background:#3ddc84"></i><span id="maintLabel">读取中…</span></span>
+          <button type="button" id="maintBtn" onclick="toggleMaintenance()">切换中…</button>
+          <button type="button" onclick="loadMaintenance()">刷新状态</button>
+        </div>
+        <pre id="maintState" style="margin-top:10px;max-height:110px">（未加载）</pre>
+        <p class="muted" style="margin:10px 0 0">开启后，除豁免超管外所有账号访问站点与落地页都会被送到黄黑警戒维护页；本控制台不受影响。</p>
+      </div>
+      <div class="card" id="svcCard" style="margin-bottom:12px;border-color:rgba(255,93,93,.4)">
+        <h3>服务启停 · 强制停止 / 强制重启</h3>
+        <div id="svcRows" class="muted">加载中…</div>
+        <p class="muted" style="margin:10px 0 0">
+          <b>停止</b>＝优雅停服，且不会被 systemd 自动拉起；<b>强制停止</b>＝立即 SIGKILL 再置为停止；
+          <b>强制重启</b>＝先 SIGKILL 再启动（用于进程卡死、端口占用）。停止与强制操作需输入服务标识二次确认。
+          本卡片只覆盖云染主站与 dsh，nginx、落地页鉴权与控制台自身不可在此启停。
+        </p>
+      </div>
+    </section>
+
+    <!-- ② 日志 -->
+    <section id="tab-logs" class="hide">
+      <div class="grid">
+        <div class="card"><h3>系统 journal</h3>
+          <div class="row">
+            <select id="jn"><option>40</option><option selected>80</option><option>200</option></select>
+            <button onclick="run('journal',{lines:+document.getElementById('jn').value})">读取系统日志</button>
+          </div>
+        </div>
+        <div class="card"><h3>nginx 日志</h3>
+          <div class="row">
+            <select id="nw"><option value="access">access</option><option value="error">error</option></select>
+            <select id="nl"><option>80</option><option selected>120</option><option>300</option></select>
+            <button onclick="run('nginx-logs',{which:document.getElementById('nw').value,lines:+document.getElementById('nl').value})">读取</button>
+          </div>
+        </div>
+        <div class="card"><h3>按服务</h3>
+          <div class="row">
+            <select id="svclog"><option value="yunran">yunran</option><option value="nginx">nginx</option><option value="dsh-web">dsh-web</option><option value="landing-status">landing-status</option><option value="yunran-console">yunran-console</option></select>
+            <select id="lvllog"><option>40</option><option selected>80</option><option>200</option></select>
+            <button onclick="run('logs',{service:document.getElementById('svclog').value,lines:+document.getElementById('lvllog').value})">读取</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ③ 云染 -->
+    <section id="tab-yunran" class="hide">
+      <div class="grid" style="margin-bottom:12px">
+        <div class="card"><h3>运行状态</h3><pre id="app-status" style="max-height:160px">点「读取状态」</pre>
+          <div class="row" style="margin-top:10px">
+            <button onclick="run('app-status')">读取状态</button>
+            <button onclick="run('app-logs',{lines:80})">应用日志</button>
+          </div>
+        </div>
+        <div class="card"><h3>维护操作</h3>
+          <div class="row">
+            <button class="danger" onclick="confirmRun('app-restart','重启云染应用？')">重启应用</button>
+            <button class="danger" onclick="confirmRun('app-build','执行构建并重启？约 2–3 分钟，站点会短暂重启')">构建并重启</button>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button onclick="run('app-test')">运行测试</button>
+            <button onclick="run('app-backup')">备份数据库</button>
+            <button onclick="loadUsers()">刷新用户</button>
+            <button onclick="loadActivity()">刷新活动</button>
+          </div>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="card"><h3>用户列表（最近 50）</h3><div class="tbl"><table id="users"><thead><tr><th>用户名</th><th>昵称</th><th>身份</th><th>状态</th><th>作品</th><th>注册</th><th>活跃时间</th><th>操作</th></tr></thead><tbody><tr><td colspan="8" class="muted">加载中…</td></tr></tbody></table></div></div>
+        <div class="card"><h3>用户活动（最近 40）</h3><div class="tbl"><table id="activity"><thead><tr><th>时间</th><th>类型</th><th>用户</th><th>详情</th></tr></thead><tbody><tr><td colspan="4" class="muted">加载中…</td></tr></tbody></table></div></div>
+      </div>
+    </section>
+
+    <!-- ④ DSH -->
+    <section id="tab-dsh" class="hide">
+      <div class="grid">
+        <div class="card"><h3>DeepSeek Harness</h3><pre id="dsh-status" style="max-height:150px">点「读取状态」</pre>
+          <div class="row" style="margin-top:10px">
+            <button onclick="run('dsh-status')">读取状态</button>
+            <button onclick="run('dsh-logs',{lines:80})">日志</button>
+            <button class="danger" onclick="confirmRun('dsh-restart','重启 DSH？')">重启</button>
+          </div>
+        </div>
+        <div class="card"><h3>nginx（两站共用）</h3>
+          <div class="row"><button onclick="run('nginx-test')">配置校验</button><button onclick="run('nginx-reload')">重载</button></div>
+          <p class="muted" style="margin:10px 0 0">重载不影响已建立连接；改完 <code>/etc/nginx/conf.d/*.conf</code> 后先校验再重载。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ⑤ 在线名单 -->
+    <section id="tab-online" class="hide">
+      <div class="row" style="margin-bottom:12px">
+        <span class="muted" id="onlineMeta">—</span>
+        <select id="winSec" onchange="loadOnline()">
+          <option value="60">最近 1 分钟</option>
+          <option value="120" selected>最近 2 分钟</option>
+          <option value="300">最近 5 分钟</option>
+          <option value="900">最近 15 分钟</option>
+        </select>
+        <button onclick="loadOnline()">立即刷新</button>
+        <span class="muted">每 2 秒自动同步</span>
+      </div>
+      <div class="grid" style="margin-bottom:12px">
+        <div class="card"><h3>管理员在线（控制台会话）</h3>
+          <div class="tbl"><table id="t-admin"><thead><tr><th>账号</th><th>IP</th><th>登录时间</th><th>到期</th><th>会话</th></tr></thead><tbody></tbody></table></div>
+        </div>
+        <div class="card"><h3>云染在线管理员（后台会话）</h3>
+          <div class="tbl"><table id="t-appadmin"><thead><tr><th>用户名</th><th>作用域</th><th>IP</th><th>最后活动</th><th>状态</th></tr></thead><tbody></tbody></table></div>
+        </div>
+        <div class="card"><h3>云染在线游客（前台会话）</h3>
+          <div class="tbl"><table id="t-appuser"><thead><tr><th>用户名</th><th>作用域</th><th>IP</th><th>最后活动</th><th>状态</th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:12px"><h3>用户端在线 IP（8443 / 8081）</h3>
+        <div class="tbl"><table id="t-appip"><thead><tr><th>IP</th><th>请求数</th><th>最后访问</th><th>最后路径</th><th>来源</th><th>4xx/5xx</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div class="grid">
+        <div class="card"><h3>控制台在线 IP（8444）</h3>
+          <div class="tbl"><table id="t-consoleip"><thead><tr><th>IP</th><th>请求数</th><th>最后访问</th><th>最后路径</th></tr></thead><tbody></tbody></table></div>
+        </div>
+        <div class="card"><h3>门户 / DSH 在线 IP</h3>
+          <div class="tbl"><table id="t-otherip"><thead><tr><th>IP</th><th>请求数</th><th>来源</th><th>最后路径</th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ⑥ 管理员申请 -->
+    <section id="tab-apps" class="hide">
+      <div class="card" style="margin-bottom:12px">
+        <h3>申请列表</h3>
+        <div class="row" style="margin-bottom:10px">
+          <span class="muted" id="appsMeta">—</span>
+          <button onclick="loadApps()">刷新</button>
+        </div>
+        <div class="tbl"><table id="t-apps"><thead><tr>
+          <th>申请人</th><th>来源 IP</th><th>申请理由</th><th>状态</th><th>密钥</th><th>提交时间</th><th>操作</th>
+        </tr></thead><tbody><tr><td colspan="7" class="muted">加载中…</td></tr></tbody></table></div>
+        <p class="muted" style="margin:10px 0 0">通过后会生成一把 24 位一次性密钥，只显示一次，请立即复制交给申请人。管理员激活后自动提权并强制重新登录；拉黑会立即踢掉该 IP 的全部会话。</p>
+      </div>
+      <div id="issued" class="card hide">
+        <h3 id="issuedTitle">新密钥（仅显示一次）</h3>
+        <pre id="issuedKey"></pre>
+        <div class="row" style="margin-top:10px"><button onclick="copyKey()">复制密钥</button></div>
+      </div>
+    </section>
+
+    <!-- ⑦ 审计 -->
+    <section id="tab-audit" class="hide">
+      <div class="card"><h3>审计日志（最近 80 条）</h3>
+        <div class="row" style="margin-bottom:10px"><button onclick="loadAudit()">刷新</button></div>
+        <pre id="audit" style="max-height:60vh">（未加载）</pre>
+      </div>
+    </section>
+
+    <!-- ⑧ 运维中心 -->
+    <section id="tab-ops" class="hide">
+      <div class="row" style="margin-bottom:12px;flex-wrap:wrap;gap:6px">
+        <button class="on" data-ops="backup" onclick="opsShow('backup')">备份</button>
+        <button data-ops="cert" onclick="opsShow('cert')">证书</button>
+        <button data-ops="traffic" onclick="opsShow('traffic')">流量</button>
+        <button data-ops="ipblock" onclick="opsShow('ipblock')">封禁</button>
+        <button data-ops="auditq" onclick="opsShow('auditq')">审计检索</button>
+        <button data-ops="conf" onclick="opsShow('conf')">配置</button>
+        <button data-ops="cron" onclick="opsShow('cron')">定时任务</button>
+        <button data-ops="health" onclick="opsShow('health')">巡检告警</button>
+        <button data-ops="storage" onclick="opsShow('storage')">存储</button>
+      </div>
+
+      <div class="card ops-pane" id="ops-backup">
+        <h3>备份管理</h3>
+        <div class="row" style="margin-bottom:10px">
+          <button onclick="opsBackupRun()">立即备份</button>
+          <button onclick="opsLoad('backup')">刷新</button>
+        </div>
+        <div id="ops-backup-sum" class="muted">加载中…</div>
+        <h4 style="margin:14px 0 6px;font-size:12px;color:var(--mut)">每日热备</h4>
+        <div id="ops-backup-list" class="muted">—</div>
+        <h4 style="margin:14px 0 6px;font-size:12px;color:var(--mut)">异地批次</h4>
+        <div id="ops-offsite-list" class="muted">—</div>
+      </div>
+
+      <div class="card ops-pane hide" id="ops-cert">
+        <h3>证书监控</h3>
+        <div class="row" style="margin-bottom:10px"><button onclick="opsLoad('cert')">刷新</button></div>
+        <div id="ops-cert-body" class="muted">加载中…</div>
+        <p class="muted" style="margin:10px 0 0">自签证书到期前需重新签发并重载 nginx；剩余不足 30 天会标红。</p>
+      </div>
+
+      <div class="card ops-pane hide" id="ops-traffic">
+        <h3>访问日志分析</h3>
+        <div class="row" style="margin-bottom:10px;flex-wrap:wrap;gap:6px">
+          <select id="ops-log-which" onchange="opsLoad('traffic')">
+            <option value="appHttps">云染 8443</option>
+            <option value="appHttp">云染 8081</option>
+            <option value="landing">落地页 80</option>
+            <option value="console">控制台 8444</option>
+            <option value="dsh">dsh</option>
+          </select>
+          <select id="ops-log-min" onchange="opsLoad('traffic')">
+            <option value="60">近 1 小时</option>
+            <option value="360">近 6 小时</option>
+            <option value="1440">近 24 小时</option>
+          </select>
+          <button onclick="opsLoad('traffic')">刷新</button>
+        </div>
+        <div id="ops-traffic-body" class="muted">加载中…</div>
+      </div>
+
+      <div class="card ops-pane hide" id="ops-ipblock">
+        <h3>IP 封禁与登录锁定</h3>
+        <div class="row" style="margin-bottom:10px">
+          <button onclick="opsLoad('ipblock')">刷新</button>
+          <button class="danger" onclick="opsPurgeExpired()">清理过期封禁</button>
+        </div>
+        <div id="ops-ipblock-body" class="muted">加载中…</div>
+        <p class="muted" style="margin:10px 0 0">「解锁」只清除该主体的登录失败计数，不解封 IP；「解封」直接删掉封禁记录。</p>
+      </div>
+
+      <div class="card ops-pane hide" id="ops-auditq">
+        <h3>审计检索与导出</h3>
+        <div class="row" style="margin-bottom:10px;flex-wrap:wrap;gap:6px">
+          <input id="ops-a-kw" placeholder="关键字（动作/详情）" style="min-width:150px">
+          <input id="ops-a-user" placeholder="操作人" style="width:110px">
+          <input id="ops-a-action" placeholder="动作前缀" style="width:110px">
+          <select id="ops-a-limit">
+            <option value="200">200 条</option>
+            <option value="500">500 条</option>
+            <option value="2000">2000 条</option>
+          </select>
+          <button onclick="opsLoad('auditq')">检索</button>
+          <button onclick="opsAuditExport()">导出 CSV</button>
+        </div>
+        <div id="ops-auditq-body" class="muted">加载中…</div>
+      </div>
+
+      <div class="card ops-pane hide" id="ops-conf">
+        <h3>配置查看（只读）</h3>
+        <div class="row" style="margin-bottom:10px">
+          <button onclick="opsLoad('conf')">刷新列表</button>
+          <button onclick="opsConfTest()">nginx -t 语法校验</button>
+        </div>
+        <div class="row" style="margin-bottom:10px;flex-wrap:wrap;gap:6px">
+          <select id="ops-conf-file" style="min-width:200px" onchange="opsConfRead()">
+            <option value="">选择文件…</option>
+          </select>
+        </div>
+        <pre id="ops-conf-body" style="max-height:55vh">（未加载）</pre>
+      </div>
+
+      <div class="card ops-pane hide" id="ops-cron">
+        <h3>定时任务</h3>
+        <div class="row" style="margin-bottom:10px"><button onclick="opsLoad('cron')">刷新</button></div>
+        <div id="ops-cron-body" class="muted">加载中…</div>
+      </div>
+
+      <div class="card ops-pane hide" id="ops-health">
+        <h3>健康巡检与告警</h3>
+        <div class="row" style="margin-bottom:10px"><button onclick="opsLoad('health')">刷新</button></div>
+        <div id="ops-health-body" class="muted">加载中…</div>
+      </div>
+
+      <div class="card ops-pane hide" id="ops-storage">
+        <h3>存储与更新</h3>
+        <div class="row" style="margin-bottom:10px">
+          <button onclick="opsLoad('storage')">刷新存储</button>
+          <button onclick="opsCheckUpdates()">检查安全更新</button>
+        </div>
+        <div id="ops-storage-body" class="muted">加载中…</div>
+        <pre id="ops-updates-body" style="margin-top:10px;max-height:240px"></pre>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="dock" class="min">
+  <div class="bar" onclick="document.getElementById('dock').classList.toggle('min')">
+    <span id="dockLabel">输出</span><span class="muted" id="dockState"></span><span style="margin-left:auto" class="muted">点击折叠/展开</span>
+  </div>
+  <pre id="out">（操作结果会显示在这里）</pre>
+</div>
+
+<script>
+let csrf = '';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tabs = ['server','logs','yunran','dsh','online','apps','audit','ops'];
+const titles = {server:'服务器总览',logs:'服务器日志',yunran:'云染千纹',dsh:'DeepSeek',online:'在线名单',apps:'管理员申请',audit:'审计日志',ops:'运维中心'};
+
+async function api(path, opts = {}) {
+  const res = await fetch('/admin/api/' + path, {
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json', ...(csrf ? { 'X-CSRF': csrf } : {}) },
+    ...opts,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+  return data;
+}
+
+function showTab(name) {
+  tabs.forEach((t) => {
+    $('tab-' + t).classList.toggle('hide', t !== name);
+    document.querySelector(`nav button[data-tab="${t}"]`).classList.toggle('on', t === name);
+  });
+  $('title').textContent = titles[name];
+  if (name === 'server') { loadOverview(); loadSecurity(); loadMaintenance(); }
+  if (name === 'yunran') { loadUsers(); loadActivity(); }
+  if (name === 'online') loadOnline();
+  if (name === 'apps') loadApps();
+  if (name === 'audit') loadAudit();
+  if (name === 'ops') opsShow('backup');
+}
+
+function dock(label, text) {
+  $('dockLabel').textContent = label || '输出';
+  $('out').textContent = text || '(空)';
+  $('dock').classList.remove('min');
+}
+
+async function run(action, params = {}) {
+  dock(action, '执行中…');
+  $('dockState').textContent = '';
+  try {
+    const d = await api('exec', { method: 'POST', body: JSON.stringify({ action, params }) });
+    if (d.jobId && d.status === undefined) { dock(d.label || action, '已提交长任务…'); pollJob(d.jobId); return; }
+    dock(d.label || action, d.output || '(无输出)');
+    if (action === 'app-status') $('app-status').textContent = d.output || '(空)';
+    if (action === 'dsh-status') $('dsh-status').textContent = d.output || '(空)';
+    if (action === 'status') renderServices(d.output);
+    if (action === 'app-restart' || action === 'app-build' || action === 'dsh-restart') setTimeout(loadOverview, 1500);
+  } catch (e) {
+    dock(action + ' 失败', e.message);
+  }
+}
+function confirmRun(action, msg) { if (confirm(msg)) run(action); }
+
+async function pollJob(id) {
+  const t0 = Date.now();
+  const tick = async () => {
+    try {
+      const j = await api('job?id=' + encodeURIComponent(id));
+      $('dockState').textContent = j.status === 'running' ? '运行中…' : (j.status === 'done' ? '完成 ✓' : '失败 ✗');
+      dock(j.label || '长任务', (j.output || '') + (j.status === 'running' ? '\n…运行中' : ''));
+      if (j.status !== 'running') { loadAudit(); loadOverview(); return; }
+    } catch (e) { dock('长任务', '查询失败：' + e.message); return; }
+    if (Date.now() - t0 > 20 * 60 * 1000) { $('dockState').textContent = '超时'; return; }
+    setTimeout(tick, 2500);
+  };
+  tick();
+}
+
+async function loadOverview() {
+  try {
+    const d = await api('overview');
+    $('o-host').textContent = d.host || '—';
+    $('o-kernel').textContent = (d.kernel || '').split(' ').slice(0, 2).join(' ') || '—';
+    $('o-uptime').textContent = fmtUp(d.uptimeSec);
+    $('o-load').textContent = d.load ? d.load[0].toFixed(2) : '—';
+    $('o-mem').textContent = d.mem ? `${d.mem.usedMB}/${d.mem.totalMB}M` : '—';
+    $('o-disk').textContent = d.disk ? `${d.disk.used}/${d.disk.size} ${d.disk.usePercent}` : '—';
+    $('o-build').textContent = d.build ? d.build.latest : '—';
+    $('o-db').textContent = d.db ? `用户 ${d.db.users} · 作品 ${d.db.works} · 媒体 ${d.db.media}` : '—';
+    const allOk = Object.values(d.services || {}).every((v) => v === 'active');
+    $('hb').textContent = allOk ? '全部正常' : '有异常';
+    $('hb').style.background = allOk ? 'rgba(79,138,109,.14)' : 'rgba(164,91,78,.14)';
+    $('hb').style.color = allOk ? '#3ddc84' : '#ff5d5d';
+    $('o-services').innerHTML = Object.entries(d.services || {})
+      .map(([n, s]) => `<div class="srv"><span>${esc(n)}</span><span class="s ${s === 'active' ? 'ok' : s === 'activating' ? 'warn' : 'bad'}"><i></i>${esc(s)}</span></div>`)
+      .join('');
+    renderSvcRows(d.services || {});
+  } catch (e) {
+    $('o-services').textContent = '读取失败：' + e.message;
+  }
+}
+
+function renderServices(text) {
+  const lines = String(text || '').trim().split('\n').map((s) => s.trim()).filter(Boolean);
+  const names = ['nginx','yunran','dsh-web','landing-status','yunran-console'];
+  $('o-services').innerHTML = names.map((n, i) => {
+    const st = lines[i] || 'unknown';
+    return `<div class="srv"><span>${n}</span><span class="s ${st === 'active' ? 'ok' : st === 'activating' ? 'warn' : 'bad'}"><i></i>${esc(st)}</span></div>`;
+  }).join('');
+}
+
+async function loadUsers() {
+  try {
+    const d = await api('users?limit=50');
+    const rows = (d.items || []).map((u) => `<tr>
+      <td>${esc(u.username)}</td><td>${esc(u.display_name || '')}</td>
+      <td>${u.role === 'admin' ? '管理员' : '游客'}</td><td>${esc(u.status || 'active')}</td>
+      <td>${u.works ?? 0}</td>
+      <td>${fmtTime(u.created_at)}</td>
+      <td>${fmtTime(u.last_login)}</td>
+      <td><button type="button" onclick="userOp('logout', '${esc(u.id)}', '${esc(u.username)}')">强制下线</button>
+          <button type="button" class="danger" onclick="userOp('delete', '${esc(u.id)}', '${esc(u.username)}')">删除</button></td></tr>`).join('');
+    $('users').querySelector('tbody').innerHTML = rows || '<tr><td colspan="8" class="muted">暂无数据</td></tr>';
+  } catch (e) {
+    $('users').querySelector('tbody').innerHTML = `<tr><td colspan="8" class="muted">读取失败：${esc(e.message)}</td></tr>`;
+  }
+}
+
+async function loadActivity() {
+  try {
+    const d = await api('activity?limit=40');
+    const rows = (d.items || []).map((a) => `<tr>
+      <td>${esc((a.at || '').slice(0, 16).replace('T', ' '))}</td><td>${esc(a.kind)}</td>
+      <td>${esc(a.who || '')}</td><td class="wrap">${esc(a.detail || '')}</td></tr>`).join('');
+    $('activity').querySelector('tbody').innerHTML = rows || '<tr><td colspan="4" class="muted">暂无数据</td></tr>';
+  } catch (e) {
+    $('activity').querySelector('tbody').innerHTML = `<tr><td colspan="4" class="muted">读取失败：${esc(e.message)}</td></tr>`;
+  }
+}
+
+async function loadAudit() {
+  try {
+    const d = await api('audit?n=80');
+    $('audit').textContent = (d.items || []).map((l) => {
+      try { const o = JSON.parse(l); return `${o.at}  ${(o.user || '-').padEnd(6)}  ${(o.action || '').padEnd(14)}  ${(o.status || '').padEnd(10)}  ${o.ip || ''}`; }
+      catch { return l; }
+    }).join('\n') || '(暂无)';
+  } catch (e) { $('audit').textContent = '读取失败：' + e.message; }
+}
+
+async function loadSecurity() {
+  try {
+    const d = await api('security');
+    const allow = (d.allowlist || []).length ? d.allowlist.join(', ') : '未设置（放行所有直连 IP）';
+    const fails = (d.failStore || []).map((f) => `${f.ip} ×${f.count}`).join(', ') || '无';
+    const blocks = (d.recentBlocks || []).map((b) => `${(b.at || '').slice(11, 19)} ${b.ip} ${b.status}`).join('\n') || '无';
+    const banned = (d.banned || []).map((b) => `${b.ip} 至 ${b.until.slice(11, 16)}`).join(', ') || '无';
+    $('sec').textContent = `当前来源 IP: ${d.currentIp || '?'}\n允许名单: ${allow}\n封禁中: ${banned}\n登录失败: ${fails}\n最近拦截:\n${blocks}`;
+  } catch (e) {
+    $('sec').textContent = '读取失败：' + e.message;
+  }
+}
+
+async function unblockOp(mode) {
+  let ip = 'all';
+  if (mode === 'one') {
+    ip = (prompt('要解封的 IP（留空则解封当前来源 IP）') || '').trim();
+    if (!ip) {
+      try { ip = (await api('security')).currentIp || ''; } catch (e) { ip = ''; }
+      if (!ip) return alert('未能确定当前来源 IP，请手动输入');
+    }
+  }
+  if (!confirm(mode === 'all' ? '解封全部被封 IP？' : '解封 ' + ip + '？')) return;
+  try {
+    const d = await api('ip-unblock', { method: 'POST', body: JSON.stringify({ ip }) });
+    loadSecurity();
+    alert('已解封，剩余封禁：' + ((d.remaining || []).join(', ') || '无'));
+  } catch (e) { alert('操作失败：' + e.message); }
+}
+
+async function allowOp(op) {
+  if (op === 'add' && !confirm('锁定后只有当前 IP 能访问控制台，其它 IP 一律 403。确认？')) return;
+  try {
+    const d = await api('ip-allow', { method: 'POST', body: JSON.stringify({ op }) });
+    loadSecurity();
+    alert(op === 'clear' ? '已清空允许名单（放行直连 IP）' : '已加入允许名单：' + (d.allowlist || []).join(', '));
+  } catch (e) { alert('操作失败：' + e.message); }
+}
+
+function fmtTime(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return String(iso);
+  return new Intl.DateTimeFormat('zh-CN', {
+    timeZone: 'Asia/Shanghai', hour12: false,
+    month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit',
+  }).format(d).replace(/\//g, '-');
+}
+function srcName(list) {
+  const map = { appHttps: '8443', appHttp: '8081', console: '8444', landing: '80', dsh: '8080' };
+  return (list || []).map((x) => map[x] || x).join(' / ');
+}
+function fillTable(id, rows, cols) {
+  const tbody = document.querySelector('#' + id + ' tbody');
+  if (!rows || !rows.length) { tbody.innerHTML = '<tr><td colspan="' + cols + '" class="muted">暂无</td></tr>'; return; }
+  tbody.innerHTML = rows.join('');
+}
+
+async function loadOnline() {
+  try {
+    const win = Number($('winSec').value) || 120;
+    const d = await api('online?window=' + win);
+    $('onlineMeta').textContent = `同步于 ${fmtTime(d.at)} · 窗口 ${d.windowSec}s · 云染管理员 ${d.appAdminCount ?? 0} · 游客 ${d.appGuestCount ?? 0}（有效会话 ${d.appSessionCount ?? 0}）· 在线 IP ${(d.ips || []).length}`;
+    fillTable('t-admin', (d.admins || []).map((a) =>
+      `<tr><td>${esc(a.user)}</td><td>${esc(a.ip)}</td><td>${fmtTime(a.since)}</td><td>${fmtTime(a.expiresAt)}</td><td class="muted">…${esc(a.tokenTail)}</td></tr>`), 5);
+    const sessionRow = (u) => `<tr>
+      <td>${esc(u.username)}</td><td>${esc(u.scope || 'user')}</td><td>${esc(u.ip || '—')}</td>
+      <td>${fmtTime(u.lastSeen || u.created_at)}</td>
+      <td><span class="s ${u.online ? 'ok' : 'bad'}"><i></i>${u.online ? '在线' : '离线'}</span></td></tr>`;
+    fillTable('t-appadmin', (d.appAdminSessions || []).map(sessionRow), 5);
+    fillTable('t-appuser', (d.appGuestSessions || []).map(sessionRow), 5);
+    fillTable('t-appip', (d.appIps || []).map((x) =>
+      `<tr><td>${esc(x.ip)}</td><td>${x.hits}</td><td>${fmtTime(x.lastSeen)}</td><td class="wrap">${esc(x.lastPath)}</td><td>${esc(srcName(x.sources))}</td><td>${x.bad || 0}</td></tr>`), 6);
+    fillTable('t-consoleip', (d.consoleIps || []).map((x) =>
+      `<tr><td>${esc(x.ip)}</td><td>${x.hits}</td><td>${fmtTime(x.lastSeen)}</td><td class="wrap">${esc(x.lastPath)}</td></tr>`), 4);
+    fillTable('t-otherip', (d.landingIps || []).filter((x) => !x.sources.includes('appHttps') && !x.sources.includes('appHttp')).map((x) =>
+      `<tr><td>${esc(x.ip)}</td><td>${x.hits}</td><td>${esc(srcName(x.sources))}</td><td class="wrap">${esc(x.lastPath)}</td></tr>`), 4);
+  } catch (e) {
+    $('onlineMeta').textContent = '同步失败：' + e.message;
+  }
+}
+
+async function loadApps() {
+  try {
+    const d = await api('admin-apps');
+    const items = d.items || [];
+    $('appsMeta').textContent = `共 ${items.length} 条 · 待审 ${d.pending ?? 0} 条`;
+    const text = { pending: '待审', approved: '已通过', rejected: '已拒绝', blocked: '已拉黑' };
+    const rows = items.map((a) => {
+      const id = esc(a.id);
+      const controls = a.status === 'pending'
+        ? `<button onclick="decide('${id}','approve')">通过并下发密钥</button>
+            <button class="danger" onclick="decide('${id}','reject')">拒绝</button>
+            <button class="danger" onclick="decide('${id}','block')">拉黑 IP</button>`
+        : '<span class="muted">已处理</span>';
+      return `<tr>
+        <td>${esc(a.username)}</td><td>${esc(a.ip)}</td><td class="wrap">${esc(a.reason || '—')}</td>
+        <td>${esc(text[a.status] || a.status)}</td><td>${a.key_ready ? '<span class="badge">待激活</span>' : '—'}</td>
+        <td>${esc((a.created_at || '').slice(0, 16).replace('T', ' '))}</td>
+        <td>${controls}</td></tr>`;
+    }).join('');
+    $('t-apps').querySelector('tbody').innerHTML = rows || '<tr><td colspan="7" class="muted">暂无申请</td></tr>';
+  } catch (e) {
+    $('appsMeta').textContent = '读取失败：' + e.message;
+  }
+}
+
+async function decide(id, action) {
+  const tips = {
+    approve: '通过后系统会下发一把一次性管理员密钥，确认通过？',
+    reject: '确认拒绝这条管理员申请？',
+    block: '拉黑会立即踢掉该 IP 的所有会话（包括已登录的游客），确认？',
+  };
+  if (!confirm(tips[action])) return;
+  try {
+    const d = await api('admin-decision', { method: 'POST', body: JSON.stringify({ id, action }) });
+    if (d.key) {
+      $('issued').classList.remove('hide');
+      $('issuedTitle').textContent = `新密钥 · ${d.key.prefix} · 仅显示一次`;
+      $('issuedKey').textContent = `${d.key.plaintext}\n有效期至 ${d.key.expiresAt}`;
+      $('issued').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else {
+      alert(action === 'approve' ? '已通过，申请人可用密钥激活' : (action === 'reject' ? '已拒绝' : '已拉黑该 IP'));
+    }
+    loadApps();
+  } catch (e) {
+    alert('操作失败：' + e.message);
+  }
+}
+
+async function copyKey() {
+  const text = $('issuedKey').textContent.split('\n')[0];
+  try { await navigator.clipboard.writeText(text); alert('密钥已复制'); }
+  catch { alert('复制失败，请手动选中密钥复制：' + text); }
+}
+
+async function loadMaintenance() {
+  try {
+    const d = await api('maintenance');
+    const on = Boolean(d.enabled);
+    $('maintLabel').textContent = on ? '拉闸中 · 停服维护' : '正常开放';
+    $('maintBadge').querySelector('i').style.background = on ? '#f5b942' : '#3ddc84';
+    $('maintBtn').textContent = on ? '解除拉闸' : '一键拉闸';
+    $('maintBtn').className = on ? 'danger' : '';
+    $('maintState').textContent = '状态：' + (on ? '开启' : '关闭') +
+      '\n公告：' + (d.message || '') +
+      '\n豁免：' + ((d.exempt || []).join('、') || '无') +
+      '\n操作：' + (d.by || '—') + ' @ ' + fmtTime(d.updatedAt);
+  } catch (e) {
+    $('maintState').textContent = '读取失败：' + e.message;
+  }
+}
+
+async function toggleMaintenance() {
+  const on = $('maintBtn').textContent === '一键拉闸';
+  if (!confirm(on ? '确认拉闸？除豁免超管外所有账号将被送到维护页。' : '确认解除拉闸，恢复访问？')) return;
+  try {
+    await api('maintenance', { method: 'POST', body: JSON.stringify({ enabled: on }) });
+    await loadMaintenance();
+    loadAudit();
+  } catch (e) {
+    alert('操作失败：' + e.message);
+  }
+}
+
+/* -------- 服务启停 -------- */
+const SVC_META = { 'yunran': '云染主站 (3000 → 8443)', 'dsh-web': 'dsh Web (3080 → 8080)' };
+const SVC_OP_LABEL = { start: '启动', stop: '停止', restart: '重启', 'force-stop': '强制停止', 'force-restart': '强制重启' };
+let svcSig = '';
+
+function renderSvcRows(services) {
+  const box = $('svcRows');
+  if (!box) return;
+  const sig = JSON.stringify(services || {});
+  if (sig === svcSig) return; // 状态未变不重建，避免打断点击
+  svcSig = sig;
+  box.innerHTML = Object.keys(SVC_META).map((n) => {
+    const st = (services && services[n]) || 'unknown';
+    const cls = st === 'active' ? 'ok' : st === 'activating' ? 'warn' : 'bad';
+    return `<div class="srv" style="gap:10px;flex-wrap:wrap;align-items:center;justify-content:flex-start">
+      <span style="min-width:150px">${esc(SVC_META[n])}</span>
+      <span class="s ${cls}"><i></i>${esc(st)}</span>
+      <span style="display:flex;gap:6px;flex-wrap:wrap">
+        <button type="button" onclick="svcOp('${n}','start')">启动</button>
+        <button type="button" onclick="svcOp('${n}','stop')">停止</button>
+        <button type="button" class="danger" onclick="svcOp('${n}','force-stop')">强制停止</button>
+        <button type="button" onclick="svcOp('${n}','restart')">重启</button>
+        <button type="button" class="danger" onclick="svcOp('${n}','force-restart')">强制重启</button>
+      </span>
+    </div>`;
+  }).join('');
+}
+
+async function svcOp(name, op) {
+  const label = SVC_OP_LABEL[op] || op;
+  const target = SVC_META[name] || name;
+  if (op === 'stop' || op === 'force-stop' || op === 'force-restart') {
+    const typed = prompt(`即将对「${target}」执行【${label}】。\n该操作会中断其对外服务。\n请输入服务标识 "${name}" 确认：`);
+    if (typed === null) return;
+    if (typed.trim() !== name) { alert('输入不匹配，已取消。'); return; }
+  } else if (!confirm(`确认${label}「${target}」？`)) {
+    return;
+  }
+  dock(label, '执行中…');
+  $('dockState').textContent = '';
+  try {
+    const d = await api('exec', { method: 'POST', body: JSON.stringify({ action: 'svc-control', params: { service: name, op } }) });
+    if (d.jobId && d.status === undefined) { dock(`${label} ${name}`, '已提交…'); pollJob(d.jobId); }
+    else dock(`${label} ${name}`, d.output || '(已完成)');
+    setTimeout(loadOverview, 1500);
+    loadAudit();
+  } catch (e) {
+    dock(label + ' 失败', e.message);
+  }
+}
+
+async function userOp(action, id, name) {
+  const text = action === 'delete'
+    ? `确认删除用户「${name}」？其作品、会话、申请与密钥会一并清理，不可恢复。`
+    : `确认强制「${name}」下线？该用户所有会话会立即失效。`;
+  if (!confirm(text)) return;
+  try {
+    const d = await api('users/' + action, { method: 'POST', body: JSON.stringify({ userId: id }) });
+    dock(action === 'delete' ? '删除用户' : '强制下线', `已处理：${d.username || name}`);
+    loadUsers();
+    loadAudit();
+  } catch (e) {
+    alert('操作失败：' + e.message);
+  }
+}
+
+function refreshAll() { loadOverview(); loadSecurity(); loadMaintenance(); if (!$('tab-yunran').classList.contains('hide')) { loadUsers(); loadActivity(); } }
+function fmtUp(s) { if (s == null) return '—'; const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60); return d ? `${d}天${h}时` : h ? `${h}时${m}分` : `${m}分`; }
+
+async function login() {
+  $('loginErr').textContent = '';
+  try {
+    const d = await api('login', { method: 'POST', body: JSON.stringify({ user: $('u').value.trim(), pass: $('p').value }) });
+    csrf = d.csrf;
+    $('who').textContent = d.user + ' · 已登录';
+    $('login').classList.add('hide'); $('app').classList.remove('hide');
+    showTab('server'); loadOverview(); loadSecurity();
+  } catch (e) { $('loginErr').textContent = e.message; }
+}
+
+async function logout() {
+  try { await api('logout', { method: 'POST' }); } catch {}
+  location.reload();
+}
+
+async function resume() {
+  try {
+    const d = await api('session');
+    csrf = d.csrf;
+    $('who').textContent = d.user + ' · 已登录';
+    $('login').classList.add('hide'); $('app').classList.remove('hide');
+    showTab('server'); loadOverview(); loadSecurity();
+  } catch {
+    $('login').classList.remove('hide');
+  }
+}
+
+/* ================= 运维中心 ================= */
+function opsShow(pane) {
+  document.querySelectorAll('button[data-ops]').forEach((b) => b.classList.toggle('on', b.dataset.ops === pane));
+  document.querySelectorAll('.ops-pane').forEach((el) => el.classList.add('hide'));
+  const el = $('ops-' + pane);
+  if (el) el.classList.remove('hide');
+  opsLoad(pane);
+}
+
+async function opsLoad(pane) {
+  try {
+    if (pane === 'backup') return await opsBackup();
+    if (pane === 'cert') return await opsCert();
+    if (pane === 'traffic') return await opsTraffic();
+    if (pane === 'ipblock') return await opsIpBlock();
+    if (pane === 'auditq') return await opsAuditQ();
+    if (pane === 'conf') return await opsConfList();
+    if (pane === 'cron') return await opsCron();
+    if (pane === 'health') return await opsHealth();
+    if (pane === 'storage') return await opsStorage();
+  } catch (e) {
+    const box = $('ops-' + pane + '-body') || $('ops-' + pane + '-sum');
+    if (box) box.textContent = '加载失败：' + e.message;
+  }
+}
+
+async function opsApi(path, opts = {}, body = null) {
+  const o = { method: opts.method || (body ? 'POST' : 'GET'), headers: {} };
+  if (body) { o.headers['Content-Type'] = 'application/json'; o.headers['X-CSRF'] = csrf; o.body = JSON.stringify(body); }
+  const res = await fetch('/admin/api/ops/' + path, o);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+  return data;
+}
+
+const fmtBytes = (n) => { if (n == null) return '—'; const u = ['B','K','M','G','T']; let v = n, i = 0; while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; } return v.toFixed(v >= 10 || i === 0 ? 0 : 1) + u[i]; };
+const fmtTs = (s) => { if (!s) return '—'; const d = new Date(s); if (isNaN(d)) return s; return new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',hour12:false,month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).format(d).replace(/\//g,'-'); };
+
+async function opsBackup() {
+  const d = await opsApi('backups');
+  $('ops-backup-sum').innerHTML = `共 <b>${d.total}</b> 份热备 · 最新 <b>${esc(d.latest ? d.latest.name : '—')}</b> 校验 <b style="color:${d.latest && d.latest.check === 'ok' ? '#3ddc84' : '#ff5d5d'}">${esc(d.latest ? d.latest.check : '—')}</b> · 定时任务 ${d.cronAlive ? '<b style="color:#3ddc84">在线</b>' : '<b style="color:#ff5d5d">缺失</b>'}`;
+  $('ops-backup-list').innerHTML = d.items.length ? d.items.map((x) => `<div class="srv"><span>${esc(x.name)}</span><span class="s" style="gap:10px"><span class="muted">${fmtTs(x.mtime)}</span><span>${x.human}</span><button type="button" style="padding:2px 8px;font-size:11px" onclick="opsBackupVerify('${esc(x.name)}')">校验</button></span></div>`).join('') : '<span class="muted">（无）</span>';
+  $('ops-offsite-list').innerHTML = d.offsite.length ? d.offsite.map((x) => `<div class="srv"><span>${esc(x.name)}</span><span class="s">${x.human}</span></div>`).join('') : '<span class="muted">（无）</span>';
+}
+
+async function opsBackupRun() {
+  if (!confirm('立即执行一次数据库热备？')) return;
+  dock('立即备份', '执行中…');
+  try {
+    const d = await opsApi('backup-run', { method: 'POST' }, {});
+    dock('立即备份', (d.ok ? '成功\n' : '失败\n') + (d.output || ''));
+    opsBackup();
+    loadAudit();
+  } catch (e) { dock('备份失败', e.message); }
+}
+
+async function opsBackupVerify(name) {
+  dock('校验备份', '校验 ' + name + '…');
+  try {
+    const d = await opsApi('backup-verify', { method: 'POST' }, { name });
+    dock('校验备份 ' + name, (d.ok ? '完整性通过\n' : '校验失败\n') + (d.output || ''));
+  } catch (e) { dock('校验失败', e.message); }
+}
+
+async function opsCert() {
+  const d = await opsApi('certs');
+  $('ops-cert-body').innerHTML = d.items.length ? d.items.map((c) => {
+    const color = c.level === 'ok' ? '#3ddc84' : c.level === 'warn' ? '#f5b942' : '#ff5d5d';
+    return `<div style="margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid rgba(120,170,255,.08)">
+      <div class="srv"><span><b>${esc(c.file)}</b></span><span class="s" style="color:${color}">剩 ${c.daysLeft == null ? '—' : c.daysLeft} 天</span></div>
+      <div class="muted" style="font-size:11.5px;margin-top:4px">${esc(c.subject)}</div>
+      <div class="muted" style="font-size:11px;margin-top:2px">生效 ${esc(c.notBefore)} · 到期 ${esc(c.notAfter)}</div>
+      <div class="muted" style="font-size:11px;margin-top:2px;word-break:break-all">${esc(c.fingerprint)}</div>
+    </div>`;
+  }).join('') : '<span class="muted">（未找到证书）</span>';
+}
+
+async function opsTraffic() {
+  const which = $('ops-log-which').value;
+  const minutes = $('ops-log-min').value;
+  const d = await opsApi('log-stats?which=' + encodeURIComponent(which) + '&minutes=' + encodeURIComponent(minutes));
+  if (d.error) { $('ops-traffic-body').textContent = d.error; return; }
+  const kv = (k, v, color) => `<div><b style="${color ? 'color:' + color : ''}">${v}</b><span>${k}</span></div>`;
+  $('ops-traffic-body').innerHTML = `
+    <div class="stat" style="margin-bottom:12px">
+      ${kv('请求数', d.requests)}${kv('UV', d.uv)}${kv('独立 IP', d.ipCount)}
+      ${kv('5xx', d.error5xx, d.error5xx > 0 ? '#ff5d5d' : '')}${kv('错误率', d.errRate + '%', d.errRate > 1 ? '#f5b942' : '')}${kv('流量', d.bytesHuman)}
+    </div>
+    <div class="muted" style="font-size:11.5px;margin-bottom:8px">QPS ${d.qps} · 扫描 ${d.scanned} 行 · 文件 ${esc(d.file)}</div>
+    <h4 style="margin:12px 0 6px;font-size:12px;color:var(--mut)">Top IP</h4>
+    <div>${d.topIps.map((x) => `<div class="srv"><span>${esc(x.key)}</span><span class="s">${x.count}</span></div>`).join('') || '<span class="muted">（无）</span>'}</div>
+    <h4 style="margin:12px 0 6px;font-size:12px;color:var(--mut)">Top 路径</h4>
+    <div>${d.topPaths.map((x) => `<div class="srv"><span style="word-break:break-all">${esc(x.key)}</span><span class="s">${x.count}</span></div>`).join('') || '<span class="muted">（无）</span>'}</div>
+    <h4 style="margin:12px 0 6px;font-size:12px;color:var(--mut)">状态码</h4>
+    <div>${d.codes.map((x) => `<div class="srv"><span>${esc(x.code)}</span><span class="s">${x.count}</span></div>`).join('') || '<span class="muted">（无）</span>'}</div>
+    <h4 style="margin:12px 0 6px;font-size:12px;color:var(--mut)">Top UA</h4>
+    <div>${d.topUa.map((x) => `<div class="srv"><span style="word-break:break-all;font-size:11px">${esc(x.key)}</span><span class="s">${x.count}</span></div>`).join('') || '<span class="muted">（无）</span>'}</div>`;
+}
+
+async function opsIpBlock() {
+  const d = await opsApi('ip-blocks');
+  const blocked = d.blocked.length ? d.blocked.map((b) => `<div class="srv"><span>${esc(b.ip)} <span class="muted" style="font-size:11px">${esc(b.reason || '')}</span></span><span class="s" style="gap:8px">
+    <span style="color:${b.expired ? '#8a8f98' : '#ff5d5d'}">${b.permanent ? '永久' : b.expired ? '已过期' : (b.minsLeft + ' 分钟')}</span>
+    <button type="button" style="padding:2px 8px;font-size:11px" onclick="opsUnblock('${esc(b.ip)}')">解封</button></span></div>`).join('') : '<span class="muted">（无封禁记录）</span>';
+  const locked = d.locked.length ? d.locked.map((l) => `<div class="srv"><span>${esc(l.kind)} / ${esc(l.subject)} <span class="muted" style="font-size:11px">失败 ${l.hit_count} 次</span></span><span class="s" style="gap:8px"><span>${esc(l.locked_until)}</span><button type="button" style="padding:2px 8px;font-size:11px" onclick="opsUnlock('${esc(l.kind)}','${esc(l.subject)}')">解锁</button></span></div>`).join('') : '<span class="muted">（无锁定）</span>';
+  $('ops-ipblock-body').innerHTML = `<h4 style="margin:0 0 6px;font-size:12px;color:var(--mut)">IP 封禁</h4><div>${blocked}</div>
+    <h4 style="margin:14px 0 6px;font-size:12px;color:var(--mut)">登录锁定</h4><div>${locked}</div>`;
+}
+
+async function opsUnblock(ip) {
+  if (!confirm('确认解封 ' + ip + '？')) return;
+  try { await opsApi('ip-block-op', { method: 'POST' }, { op: 'unblock', ip }); opsIpBlock(); loadAudit(); }
+  catch (e) { alert('失败：' + e.message); }
+}
+async function opsUnlock(kind, subject) {
+  if (!confirm('确认解除 ' + kind + ' / ' + subject + ' 的登录锁定？')) return;
+  try { await opsApi('ip-block-op', { method: 'POST' }, { op: 'unlock', kind, subject }); opsIpBlock(); loadAudit(); }
+  catch (e) { alert('失败：' + e.message); }
+}
+async function opsPurgeExpired() {
+  if (!confirm('清理所有已过期的封禁记录？')) return;
+  try { await opsApi('ip-block-op', { method: 'POST' }, { op: 'purge-expired' }); opsIpBlock(); loadAudit(); }
+  catch (e) { alert('失败：' + e.message); }
+}
+
+let opsAuditRows = [];
+async function opsAuditQ() {
+  const q = new URLSearchParams({
+    kw: $('ops-a-kw').value.trim(),
+    user: $('ops-a-user').value.trim(),
+    action: $('ops-a-action').value.trim(),
+    limit: $('ops-a-limit').value,
+  });
+  const d = await opsApi('audit-query?' + q.toString());
+  opsAuditRows = d.items;
+  $('ops-auditq-body').innerHTML = d.items.length
+    ? `<div class="muted" style="margin-bottom:8px">命中 ${d.total} 条</div>` + d.items.map((x) => `<div class="srv"><span style="word-break:break-all;font-size:11.5px">${fmtTs(x.at)} · <b>${esc(x.user || '-')}</b> · ${esc(x.action || '')} ${x.status ? '[' + esc(x.status) + ']' : ''} <span class="muted">${esc(x.detail || '')}</span></span><span class="s">${esc(x.ip || '')}</span></div>`).join('')
+    : '<span class="muted">（无匹配）</span>';
+}
+
+function opsAuditExport() {
+  if (!opsAuditRows.length) { alert('请先检索出结果'); return; }
+  const head = ['time','user','ip','action','status','detail','code','jobId'];
+  const esc2 = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const csv = [head.join(',')].concat(opsAuditRows.map((r) => head.map((k) => esc2(k === 'time' ? r.at : r[k])).join(','))).join('\n');
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'audit-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '') + '.csv';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+}
+
+async function opsConfList() {
+  const d = await opsApi('configs');
+  const sel = $('ops-conf-file');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">选择文件…</option>' + d.items.map((x) => `<option value="${esc(x.name)}">${esc(x.name)} (${x.kind}, ${x.human})</option>`).join('');
+  if (cur) sel.value = cur;
+}
+
+async function opsConfRead() {
+  const name = $('ops-conf-file').value;
+  if (!name) return;
+  const d = await opsApi('config-read?name=' + encodeURIComponent(name));
+  $('ops-conf-body').textContent = d.ok ? (d.content + (d.truncated ? '\n…（已截断）' : '')) : (d.error || '读取失败');
+}
+
+async function opsConfTest() {
+  dock('nginx -t', '校验中…');
+  try {
+    const d = await opsApi('config-test', { method: 'POST' }, {});
+    dock('nginx -t', (d.ok ? '语法通过 ✓\n\n' : '语法错误 ✗\n\n') + (d.output || ''));
+  } catch (e) { dock('nginx -t 失败', e.message); }
+}
+
+async function opsCron() {
+  const d = await opsApi('timers');
+  const cron = d.cron.length ? d.cron.map((l) => `<pre style="margin:0 0 4px;font-size:11px;padding:6px 8px">${esc(l)}</pre>`).join('') : '<span class="muted">（crontab 为空）</span>';
+  const timers = d.timers.length ? d.timers.map((t) => {
+    const next = t.next ? new Date(t.next / 1000).toISOString() : '';
+    return `<div class="srv"><span>${esc(t.unit)}</span><span class="s">${esc(t.activates || '')}</span></div>`;
+  }).join('') : '<span class="muted">（无 timer）</span>';
+  $('ops-cron-body').innerHTML = `<h4 style="margin:0 0 6px;font-size:12px;color:var(--mut)">root crontab</h4>${cron}
+    <h4 style="margin:14px 0 6px;font-size:12px;color:var(--mut)">systemd timers（${d.timers.length}）</h4>${timers}`;
+}
+
+async function opsHealth() {
+  const d = await opsApi('health');
+  const color = d.lastResult === 'OK' ? '#3ddc84' : d.lastResult === 'FAIL' ? '#ff5d5d' : '#f5b942';
+  $('ops-health-body').innerHTML = `
+    <div class="srv"><span>最近巡检</span><span class="s" style="color:${color}">${esc(d.lastRun || '—')} · ${esc(d.lastResult)}</span></div>
+    <div class="srv"><span>告警文件</span><span class="s">${fmtBytes(d.alertBytes)}</span></div>
+    <h4 style="margin:12px 0 6px;font-size:12px;color:var(--mut)">近期失败项</h4>
+    ${d.recentFails.length ? d.recentFails.map((l) => `<pre style="margin:0 0 4px;font-size:11px;padding:6px 8px">${esc(l)}</pre>`).join('') : '<span class="muted">（无失败）</span>'}
+    <h4 style="margin:12px 0 6px;font-size:12px;color:var(--mut)">告警明细（最近 40 行）</h4>
+    <pre style="max-height:220px">${esc(d.alerts.join('\n') || '（空）')}</pre>`;
+}
+
+async function opsStorage() {
+  const d = await opsApi('storage');
+  $('ops-storage-body').innerHTML = `<pre style="margin:0 0 8px">${esc(d.df)}</pre><pre style="margin:0 0 8px">${esc(d.inodes)}</pre><pre style="max-height:200px">${esc(d.du)}</pre>`;
+}
+
+async function opsCheckUpdates() {
+  $('ops-updates-body').textContent = '检查中…（可能需要 1-2 分钟）';
+  try {
+    const d = await opsApi('updates');
+    $('ops-updates-body').textContent = d.output || '(无输出)';
+  } catch (e) { $('ops-updates-body').textContent = '失败：' + e.message; }
+}
+
+document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+$('loginBtn').addEventListener('click', login);
+$('p').addEventListener('keydown', (e) => { if (e.key === 'Enter') login(); });
+(async () => {
+  if (new URLSearchParams(location.search).has('login')) {
+    try { await api('logout', { method: 'POST' }); } catch {}
+    csrf = '';
+    $('login').classList.remove('hide');
+    $('loginErr').textContent = '请重新验证超管身份后进入控制台';
+  } else {
+    resume();
+  }
+})();
+// 每 2 秒只同步数据（不刷新页面）：总览 与 在线名单 各自按需拉取
+setInterval(() => {
+  if ($('app').classList.contains('hide')) return;
+  if (!$('tab-server').classList.contains('hide')) loadOverview();
+  if (!$('tab-online').classList.contains('hide')) loadOnline();
+}, 2000);
+</script>
+<!--IOS21-JS-START-->
+<script>
+/* ==========================================================================
+   iOS21 交互动效增强层
+   --------------------------------------------------------------------------
+   安全约束（重要）：
+     · 只做视觉增强，不改任何业务函数的判断、请求、DOM 结构
+     · 全部用事件委托 + 包装既有函数，不新增/删除元素 id
+     · 失败时静默降级，绝不阻断业务逻辑
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- 0. 注入光影层（fixed，包含块=视口，长页面也铺满） ---------- */
+  function mountBackdrop() {
+    try {
+      if (document.querySelector(".ios-aurora")) return;
+      var aurora = document.createElement("div");
+      aurora.className = "ios-aurora";
+      aurora.setAttribute("aria-hidden", "true");
+      var grain = document.createElement("div");
+      grain.className = "ios-grain";
+      grain.setAttribute("aria-hidden", "true");
+      document.body.insertBefore(grain, document.body.firstChild);
+      document.body.insertBefore(aurora, document.body.firstChild);
+    } catch (_) {}
+  }
+
+  /* ---------- 1. 全局按钮涟漪 ---------- */
+  document.addEventListener("pointerdown", function (e) {
+    if (reduce) return;
+    var btn = e.target.closest && e.target.closest("button");
+    if (!btn || btn.disabled) return;
+    try {
+      var r = btn.getBoundingClientRect();
+      var size = Math.max(r.width, r.height);
+      var el = document.createElement("span");
+      el.className = "ripple";
+      el.style.width = el.style.height = size + "px";
+      el.style.left = (e.clientX - r.left - size / 2) + "px";
+      el.style.top = (e.clientY - r.top - size / 2) + "px";
+      btn.appendChild(el);
+      setTimeout(function () { el.remove(); }, 640);
+    } catch (_) {}
+  }, true);
+
+  /* ---------- 2. Toast ---------- */
+  window.iosToast = function (text, kind, ms) {
+    try {
+      var old = document.querySelector(".ios-toast");
+      if (old) old.remove();
+      var el = document.createElement("div");
+      el.className = "ios-toast" + (kind ? " " + kind : "");
+      el.textContent = text;
+      document.body.appendChild(el);
+      setTimeout(function () {
+        el.classList.add("out");
+        setTimeout(function () { el.remove(); }, 320);
+      }, ms || 2200);
+    } catch (_) {}
+  };
+
+  /* ---------- 3. 登录成功过场 ---------- */
+  window.iosLoginSuccess = function (text, done) {
+    if (reduce) { if (done) done(); return; }
+    try {
+      var veil = document.createElement("div");
+      veil.className = "login-success-veil";
+      veil.innerHTML =
+        '<div class="login-success-ring"><svg viewBox="0 0 24 24"><path d="M4 12.5 L9.5 18 L20 6.5"/></svg></div>' +
+        '<div class="login-success-text"></div>';
+      veil.querySelector(".login-success-text").textContent = text || "验证通过";
+      document.body.appendChild(veil);
+      setTimeout(function () {
+        veil.classList.add("out");
+        setTimeout(function () { veil.remove(); if (done) done(); }, 520);
+      }, 900);
+    } catch (_) { if (done) done(); }
+  };
+
+  /* ---------- 4. 元素抖动（错误反馈） ---------- */
+  window.iosShake = function (el) {
+    if (reduce || !el) return;
+    el.classList.remove("shake");
+    void el.offsetWidth;
+    el.classList.add("shake");
+    setTimeout(function () { el.classList.remove("shake"); }, 460);
+  };
+
+  /* ---------- 5. 淡出后再隐藏：包装 classList.add('hide') ---------- */
+  /* 只在特定容器上做退出动画，不影响 .hide 的最终状态 */
+  function fadeThenHide(el, cls, dur) {
+    if (!el || reduce) return false;
+    if (el.classList.contains("hide")) return false;
+    el.classList.add(cls);
+    setTimeout(function () {
+      el.classList.remove(cls);
+      el.classList.add("hide");
+    }, dur);
+    return true;
+  }
+
+  /* ---------- 6. 面板/表单切入动画 ---------- */
+  window.iosEnter = function (el, cls) {
+    if (!el || reduce) return;
+    el.classList.remove("pane-enter", "form-swap", "pop-in", "slide-up");
+    void el.offsetWidth;
+    el.classList.add(cls || "pane-enter");
+  };
+
+  /* ---------- 7. 数字变化跳动 ---------- */
+  function watchNumbers() {
+    if (reduce) return;
+    var ids = ["load", "mem", "disk", "users", "works", "media", "o-load", "o-mem", "o-disk"];
+    ids.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el || el.__iosWatch) return;
+      el.__iosWatch = true;
+      var last = el.textContent;
+      new MutationObserver(function () {
+        if (el.textContent !== last && el.textContent !== "—") {
+          last = el.textContent;
+          el.classList.remove("num-pop");
+          void el.offsetWidth;
+          el.classList.add("num-pop");
+        }
+      }).observe(el, { childList: true, characterData: true, subtree: true });
+    });
+  }
+
+  /* ---------- 8. 滚动进场 ---------- */
+  function setupReveal() {
+    if (reduce || !window.IntersectionObserver) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          en.target.style.animation = "cardRise .6s cubic-bezier(.16,1,.3,1) both";
+          io.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    document.querySelectorAll(".card").forEach(function (c) { io.observe(c); });
+  }
+
+  /* ---------- 9. 平滑锚点 ---------- */
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a) return;
+    var id = a.getAttribute("href").slice(1);
+    var t = id && document.getElementById(id);
+    if (t) { e.preventDefault(); t.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); }
+  });
+
+  /* ---------- 启动 ---------- */
+  function boot() {
+    mountBackdrop();
+    watchNumbers();
+    setupReveal();
+    document.body.classList.add("ios21-ready");
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+
+  /* 暴露给页面脚本使用的工具 */
+  window.__ios21 = { fadeThenHide: fadeThenHide, reduce: reduce };
+})();
+</script>
+<script>
+/* iOS21 交互增强：包装既有函数，不改业务判断 */
+(function () {
+  var reduce = window.__ios21 && window.__ios21.reduce;
+  var lastTab = null;
+
+  /* tab 切换：切入动画 + 标题重播 */
+  if (typeof showTab === 'function') {
+    var _showTab = showTab;
+    showTab = function (name) {
+      _showTab.apply(this, arguments);
+      if (reduce) return;
+      var pane = document.getElementById('tab-' + name);
+      if (pane && name !== lastTab && window.iosEnter) window.iosEnter(pane, 'pane-enter');
+      var title = document.getElementById('title');
+      if (title) {
+        title.style.animation = 'none';
+        void title.offsetWidth;
+        title.style.animation = 'titleIn .4s cubic-bezier(.16,1,.3,1) both';
+      }
+      lastTab = name;
+    };
+  }
+
+  /* 运维中心子面板切换动画 */
+  if (typeof opsShow === 'function') {
+    var _opsShow = opsShow;
+    opsShow = function (pane) {
+      _opsShow.apply(this, arguments);
+      if (reduce) return;
+      var el = document.getElementById('ops-' + pane);
+      if (el && window.iosEnter) window.iosEnter(el, 'pane-enter');
+    };
+  }
+
+  /* 登录：成功过场 + 失败抖动 */
+  if (typeof login === 'function') {
+    login = async function () {
+      $('loginErr').textContent = '';
+      try {
+        const d = await api('login', { method: 'POST', body: JSON.stringify({ user: $('u').value.trim(), pass: $('p').value }) });
+        csrf = d.csrf;
+        $('who').textContent = d.user + ' · 已登录';
+        await new Promise(function (res) {
+          if (window.iosLoginSuccess) iosLoginSuccess('身份已验证', res); else res();
+        });
+        $('login').classList.add('hide');
+        $('app').classList.remove('hide');
+        if (window.iosEnter) window.iosEnter($('app'), 'fade-in');
+        showTab('server'); loadOverview(); loadSecurity();
+      } catch (e) {
+        $('loginErr').textContent = e.message;
+        if (window.iosShake) iosShake(document.querySelector('#login .card'));
+      }
+    };
+  }
+
+  /* 输出面板：每次展开重播抽屉动画 */
+  if (typeof dock === 'function') {
+    var _dock = dock;
+    dock = function (label, text) {
+      var d = document.getElementById('dock');
+      var wasMin = d && d.classList.contains('min');
+      _dock.apply(this, arguments);
+      if (!reduce && d && wasMin) {
+        d.style.animation = 'none';
+        void d.offsetWidth;
+        d.style.animation = 'dockSlide .4s cubic-bezier(.16,1,.3,1) both';
+      }
+    };
+  }
+
+  /* 会话恢复后主区淡入 */
+  if (typeof resume === 'function') {
+    var _resume = resume;
+    resume = async function () {
+      await _resume.apply(this, arguments);
+      var app = document.getElementById('app');
+      if (app && !app.classList.contains('hide') && window.iosEnter) window.iosEnter(app, 'fade-in');
+    };
+  }
+
+  /* 危险操作确认框改为原生 confirm 保留（不改逻辑），仅补 toast 反馈 */
+  var _alert = window.alert;
+  window.alert = function (m) {
+    if (window.iosToast) { iosToast(String(m), 'bad', 2600); return; }
+    _alert(m);
+  };
+})();
+</script>
+<!--IOS21-JS-END-->
+<script id="p4-layout-js">
+/* P4 · 布局重构：分组导航同步 / 顶栏全局状态条 / 侧栏折叠（不改既有面板与数据流） */
+(function(){
+  function syncGroups(name){
+    var gs=document.querySelectorAll('nav .nav-group');
+    for(var i=0;i<gs.length;i++){
+      var g=gs[i];
+      var hit=!!g.querySelector('button[data-tab="'+name+'"]');
+      if(hit) g.classList.add('on'); else g.classList.remove('on');
+    }
+  }
+  if(typeof window.showTab === 'function' && !window.__p4_wrapped){
+    var orig=window.showTab;
+    window.showTab=function(name){ var r=orig.apply(this,arguments); syncGroups(name); return r; };
+    window.__p4_wrapped=true;
+  }
+  var nav=document.querySelector('nav');
+  if(nav){
+    nav.addEventListener('click', function(e){
+      var t=e.target.closest ? e.target.closest('.nav-group-title') : null;
+      if(!t) return;
+      var g=t.closest('.nav-group');
+      var first=g && g.querySelector('button[data-tab]');
+      if(first && typeof window.showTab==='function') window.showTab(first.dataset.tab);
+    });
+  }
+  var shell=document.querySelector('.shell');
+  var cb=document.getElementById('navCollapse');
+  if(shell && cb){
+    try{ if(localStorage.getItem('yunran.navCollapsed')==='1') shell.classList.add('nav-collapsed'); }catch(e){}
+    cb.addEventListener('click', function(){
+      shell.classList.toggle('nav-collapsed');
+      try{ localStorage.setItem('yunran.navCollapsed', shell.classList.contains('nav-collapsed')?'1':'0'); }catch(e){}
+    });
+  }
+  function txt(id,v){ var el=document.getElementById(id); if(el) el.textContent=(v===undefined||v===null||v==='')?'—':String(v); }
+  async function loadGlobalBar(){
+    // 未登录时不打接口：否则登录页会刷一串 401 控制台报错
+    var lg=document.getElementById('login');
+    if(lg && !lg.classList.contains('hide')) return;
+    try{
+      var d=await api('overview');
+      var svcs=Object.values(d.services||{});
+      var okAll=svcs.length>0 && svcs.every(function(v){return v==='active';});
+      txt('gb-health', okAll?('全部正常 ('+svcs.length+')'):'有异常');
+      var dot=document.getElementById('gb-dot');
+      if(dot) dot.style.background=okAll?'var(--ok)':'var(--bad)';
+      txt('gb-host', d.host||'—');
+      txt('gb-disk', d.disk?d.disk.usePercent:'—');
+      txt('gb-svc', svcs.length+' 个');
+      txt('gb-build', d.build?d.build.latest:'—');
+    }catch(e){}
+    try{
+      var m=await api('maintenance');
+      txt('gb-maint', m.enabled?'停服中':'开放');
+    }catch(e){}
+  }
+  window.loadGlobalBar=loadGlobalBar;
+  // 登录成功后立刻取一次（登录前是 401，取不到）
+  if(typeof window.login === 'function' && !window.__p4_login_wrapped){
+    var ol=window.login;
+    window.login=function(){
+      var r=ol.apply(this,arguments);
+      setTimeout(loadGlobalBar, 900);
+      setTimeout(loadGlobalBar, 2600);
+      return r;
+    };
+    window.__p4_login_wrapped=true;
+  }
+  function boot(){
+    var on=document.querySelector('nav button.on');
+    syncGroups(on && on.dataset ? on.dataset.tab : 'server');
+    loadGlobalBar();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  setTimeout(boot, 900);
+  setTimeout(boot, 2600);
+  setTimeout(boot, 5000);
+  setInterval(loadGlobalBar, 30000);
+})();
+</script>
+<!--STONE-V6-JS-START-->
+<script id="skin-v6-js-0">
+/* STONE v6 · 通用动效：滚动显现 + 数字滚动 + 极光层（无外部依赖，失败即静默） */
+(function(){
+  var root=document.documentElement;
+  function ready(fn){
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',fn); else fn();
+  }
+  function revealScan(){
+    var els=[].slice.call(document.querySelectorAll('.card, .stat > div, .v6-portal .stat, .placeholder'));
+    if(!els.length) return;
+    if(!('IntersectionObserver' in window)){
+      els.forEach(function(el){ el.classList.add('v6-in'); });
+      return;
+    }
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(!en.isIntersecting) return;
+        var el=en.target;
+        io.unobserve(el);
+        var delay=parseInt(el.getAttribute('data-v6-delay')||'0',10)||0;
+        setTimeout(function(){ el.classList.add('v6-in'); }, delay);
+      });
+    },{rootMargin:'0px 0px -6% 0px',threshold:.06});
+    els.forEach(function(el,i){
+      if(el.classList.contains('v6-in')) return;
+      el.classList.add('v6-reveal');
+      el.setAttribute('data-v6-delay', String(Math.min(i,8)*45));
+      io.observe(el);
+    });
+  }
+  window.v6RevealScan=revealScan;
+  ready(function(){
+    revealScan();
+    setTimeout(revealScan, 600);
+    setTimeout(revealScan, 1800);
+  });
+})();
+
+</script>
+<script id="skin-v6-js-1">
+/* STONE v7 · 控制台：侧栏键盘可达 / tab 切换过渡 / 数据可视化（增量更新，不重播入场） */
+(function(){
+  function $(id){ return document.getElementById(id); }
+  function num(v, def){ v = parseFloat(v); return isNaN(v) ? (def || 0) : v; }
+  var C = 2 * Math.PI * 50;
+  var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  /* ---------- 数字滚动：从当前值过渡到新值 ---------- */
+  function countUp(el, to, suffix, from){
+    if(!el) return;
+    if(reduce){ el.textContent = Math.round(to) + suffix; return; }
+    var start = (from === undefined || from === null) ? num(el.textContent, 0) : from;
+    var t0 = null, dur = 620;
+    function step(ts){
+      if(!t0) t0 = ts;
+      var p = Math.min(1, (ts - t0) / dur);
+      var e = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(start + (to - start) * e) + suffix;
+      if(p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  window.v6CountUp = countUp;
+
+  /* ---------- 环形仪表：只在数值变化时更新，弧线靠 CSS 过渡 ---------- */
+  var gaugeState = {};
+  function setGauge(id, pct){
+    var g = $(id); if(!g) return;
+    var p = Math.max(0, Math.min(100, pct));
+    var st = gaugeState[id] || (gaugeState[id] = { p: -1 });
+    if(st.p >= 0 && Math.abs(st.p - p) < 0.5) return;
+    var fg = g.querySelector('.g-fg'), v = g.querySelector('.g-val');
+    var first = st.p < 0;
+    if(fg){
+      fg.style.setProperty('stroke-dasharray', (p / 100 * C).toFixed(2) + ' ' + C.toFixed(2), 'important');
+      fg.style.setProperty('stroke', p >= 90 ? '#C4796A' : (p >= 75 ? '#D9B45E' : '#C8A961'), 'important');
+    }
+    countUp(v, Math.round(p), '%', first ? 0 : st.p);
+    st.p = p;
+  }
+
+  function parseLoad(d){
+    if(!d || !d.load) return [0, 0, 0];
+    if(Object.prototype.toString.call(d.load) === '[object Array]'){
+      return [num(d.load[0]), num(d.load[1]), num(d.load[2])];
+    }
+    return [num(d.load.l1), num(d.load.l5), num(d.load.l15)];
+  }
+
+  /* ---------- 采样趋势（本机 localStorage，非服务端历史） ---------- */
+  var HIST = 'yunran.viz.hist';
+  function pushHist(o){
+    var a = [];
+    try{ a = JSON.parse(localStorage.getItem(HIST) || '[]'); if(!Array.isArray(a)) a = []; }catch(e){ a = []; }
+    a.push(o);
+    while(a.length > 30) a.shift();
+    try{ localStorage.setItem(HIST, JSON.stringify(a)); }catch(e){}
+    return a;
+  }
+  function sparkPath(vals, min, max, W, H){
+    if(vals.length < 2) return '';
+    var span = (max - min) || 1;
+    return vals.map(function(v, i){
+      var x = (i / (vals.length - 1)) * W;
+      var y = H - 6 - ((v - min) / span) * (H - 14);
+      return (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+    }).join(' ');
+  }
+  function drawSpark(a){
+    var W = 300, H = 88;
+    var mem = a.map(function(x){ return x.mem; });
+    var load = a.map(function(x){ return x.load; });
+    var pm = $('spark-mem'), pl = $('spark-load');
+    if(pm) pm.setAttribute('d', sparkPath(mem, 0, 100, W, H));
+    var lmax = Math.max(2, Math.max.apply(null, load.concat([0])));
+    if(pl) pl.setAttribute('d', sparkPath(load, 0, lmax, W, H));
+    var n = $('spark-n'); if(n) n.textContent = String(a.length);
+  }
+
+  /* ---------- 服务正常率条：只在变化时改宽度 ---------- */
+  var svcState = { w: -1, t: '' };
+  function renderSvc(services){
+    var sv = Object.keys(services || {});
+    var ok = sv.filter(function(k){ return services[k] === 'active'; }).length;
+    var rate = sv.length ? Math.round(ok / sv.length * 100) : 0;
+    var f = $('svc-fill'), lab = $('svc-lab');
+    if(f && svcState.w !== rate){
+      f.style.setProperty('width', rate + '%', 'important');
+      svcState.w = rate;
+    }
+    var t = sv.length ? ('服务正常率 ' + ok + '/' + sv.length + ' · ' + rate + '%') : '服务矩阵暂无数据';
+    if(lab && svcState.t !== t){ lab.textContent = t; svcState.t = t; }
+  }
+
+  /* ---------- 审计状态柱状：增量更新（只增删变化的行，不重建 DOM） ---------- */
+  var barState = {};
+  function renderAuditBars(items){
+    var box = $('viz-bars'); if(!box) return;
+    var counts = {};
+    (items || []).forEach(function(line){
+      var o = null;
+      try{ o = JSON.parse(line); }catch(e){ return; }
+      var k = (o && o.status) ? String(o.status) : '未知';
+      counts[k] = (counts[k] || 0) + 1;
+    });
+    var keys = Object.keys(counts).sort(function(a, b){ return counts[b] - counts[a]; }).slice(0, 5);
+    var note = box.querySelector('.viz-note');
+    if(!keys.length){
+      if(!note){ box.innerHTML = '<div class="viz-note">暂无审计数据</div>'; }
+      Object.keys(barState).forEach(function(k){ delete barState[k]; });
+      return;
+    }
+    if(note) note.remove();
+    var max = counts[keys[0]];
+    Object.keys(barState).forEach(function(k){
+      if(keys.indexOf(k) < 0){ barState[k].row.remove(); delete barState[k]; }
+    });
+    keys.forEach(function(k, i){
+      var st = barState[k];
+      var w = Math.round(counts[k] / max * 100);
+      if(!st){
+        var row = document.createElement('div');
+        row.className = 'vbar';
+        row.innerHTML = '<span></span><div class="track"><div class="fill"></div></div><span class="n"></span>';
+        row.firstChild.textContent = k;
+        var cur0 = box.children[i];
+        if(cur0) box.insertBefore(row, cur0); else box.appendChild(row);
+        st = barState[k] = { row: row, fill: row.querySelector('.fill'), n: row.querySelector('.n'), w: -1, c: -1, fresh: true };
+      }
+      var cur = box.children[i];
+      if(cur !== st.row) box.insertBefore(st.row, cur || null);
+      if(st.c !== counts[k]){ st.n.textContent = counts[k]; st.c = counts[k]; }
+      if(st.w !== w){
+        if(st.fresh){
+          /* 新行：等一帧再设宽度，保证入场过渡能播 */
+          var fill = st.fill;
+          requestAnimationFrame(function(){ fill.style.setProperty('width', w + '%', 'important'); });
+        } else {
+          st.fill.style.setProperty('width', w + '%', 'important');
+        }
+        st.w = w;
+      }
+      st.fresh = false;
+    });
+  }
+
+  function renderViz(d){
+    if(!d) return;
+    var mem = d.mem ? num(d.mem.usedMB) / Math.max(1, num(d.mem.totalMB)) * 100 : 0;
+    var disk = d.disk ? num(String(d.disk.usePercent).replace('%', '')) : 0;
+    var ld = parseLoad(d);
+    setGauge('g-mem', mem);
+    setGauge('g-disk', disk);
+    setGauge('g-load', Math.min(100, ld[0] / 2 * 100));
+    drawSpark(pushHist({ t: Date.now(), mem: Math.round(mem), load: ld[0] }));
+    renderSvc(d.services || {});
+  }
+
+  function loggedIn(){
+    var lg = $('login');
+    return !(lg && !lg.classList.contains('hide'));
+  }
+  function boot(){
+    if(!loggedIn() || typeof api !== 'function') return;
+    try{ api('overview').then(renderViz).catch(function(){}); }catch(e){}
+    try{ api('audit?n=80').then(function(d){ renderAuditBars(d && d.items); }).catch(function(){}); }catch(e){}
+  }
+
+  function wrap(name, after){
+    if(typeof window[name] !== 'function' || window['__v7_' + name]) return;
+    var orig = window[name];
+    window[name] = function(){
+      var r = orig.apply(this, arguments);
+      try{ after(); }catch(e){}
+      return r;
+    };
+    window['__v7_' + name] = true;
+  }
+
+  /* 侧栏：分组标题键盘可达（Enter / 空格） */
+  document.addEventListener('keydown', function(e){
+    var t = e.target;
+    if(!t || !t.classList || !t.classList.contains('nav-group-title')) return;
+    if(e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+    e.preventDefault();
+    var g = t.closest('.nav-group');
+    var first = g && g.querySelector('button[data-tab]');
+    if(first && typeof window.showTab === 'function') window.showTab(first.dataset.tab);
+  });
+
+  function tabFade(name){
+    try{
+      var sec = document.getElementById('tab-' + name);
+      if(sec){
+        sec.style.animation = 'none';
+        void sec.offsetWidth;
+        sec.style.animation = 'v6fade .34s cubic-bezier(.22,.61,.36,1) both';
+      }
+      if(typeof window.v6RevealScan === 'function') setTimeout(window.v6RevealScan, 60);
+    }catch(e){}
+  }
+
+  function start(){
+    wrap('showTab', function(){
+      var on = document.querySelector('nav button.on');
+      tabFade(on && on.dataset ? on.dataset.tab : 'server');
+    });
+    wrap('login', function(){ setTimeout(boot, 1200); setTimeout(boot, 3000); });
+    wrap('loadOverview', function(){ setTimeout(boot, 400); });
+    boot();
+    setTimeout(boot, 1500);
+    setTimeout(boot, 4000);
+    setInterval(boot, 30000);
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+
+</script>
+<!--STONE-V6-JS-END-->
+<!--STONE-V7-JS-START-->
+<script id="skin-v7-js">
+/* STONE v9 · 卡片飘起（只抬高层级，不推挤周边）/ 输出窗口新内容提示 / 账号菜单点击关闭 */
+(function(){
+  var mq = function(q){ return !!(window.matchMedia && window.matchMedia(q).matches); };
+  var reduce = mq('(prefers-reduced-motion: reduce)');
+  var coarse = mq('(pointer: coarse)');
+  var cur = null;
+
+  function clear(){
+    if(cur){ cur.classList.remove('v6-lift'); cur = null; }
+  }
+  function lift(card){
+    if(card === cur) return;
+    clear();
+    cur = card;
+    card.classList.add('v6-lift');
+  }
+
+  if(!reduce && !coarse){
+    document.addEventListener('mouseover', function(e){
+      var t = (e.target && e.target.closest) ? e.target.closest('.card') : null;
+      if(t) lift(t);
+      else if(cur) clear();
+    });
+    document.addEventListener('mouseleave', clear, true);
+    window.addEventListener('blur', clear);
+  }
+
+  /* 输出窗口：内容真的变了、且距上次闪动超过 1.2 秒才闪 */
+  var dockEl = document.getElementById('dock');
+  if(dockEl && typeof window.dock === 'function' && !window.__v7_dock){
+    var od = window.dock, lastText = '', lastFlash = 0;
+    window.dock = function(){
+      var r = od.apply(this, arguments);
+      try{
+        var pre = dockEl.querySelector('pre');
+        var text = pre ? pre.textContent : '';
+        var now = Date.now();
+        if(text !== lastText && now - lastFlash > 1200){
+          lastText = text; lastFlash = now;
+          dockEl.classList.remove('v6-flash');
+          void dockEl.offsetWidth;
+          dockEl.classList.add('v6-flash');
+        }
+      }catch(e){}
+      return r;
+    };
+    window.__v7_dock = true;
+  }
+
+  /* 账号菜单：点外面或点菜单项时先播退场（按钮开关由 v8 接管） */
+  var menu = document.getElementById('userMenu'), ub = document.getElementById('userBtn');
+  if(menu && ub && !window.__v7_menu){
+    window.__v7_menu = true;
+    var hide = function(){
+      if(menu.classList.contains('hide')) return;
+      if(reduce){ menu.classList.add('hide'); return; }
+      menu.classList.add('menu-closing');
+      setTimeout(function(){
+        menu.classList.remove('menu-closing');
+        menu.classList.add('hide');
+      }, 230);
+    };
+    document.addEventListener('click', function(e){
+      if(e.target === ub || ub.contains(e.target)) return;
+      if(menu.contains(e.target)){
+        if(e.target.closest && e.target.closest('[data-act]')) hide();
+        return;
+      }
+      hide();
+    }, true);
+  }
+})();
+
+</script>
+<!--STONE-V7-JS-END-->
+<script>
+/* v30：给自带滚动的 .tbl 套一层不滚动的外框，金属环挂外框（原理见 skin-v30 注释）。
+   .tbl 全是静态 HTML（JS 只填 tbody，不重建 .tbl），所以加载时扫一遍即可；
+   切页签后再扫一次只是兜底。 */
+(function(){
+  function frame(el){
+    if (el.dataset.v30Framed === "1") return;
+    var f = document.createElement("div");
+    f.className = "v30-frame";
+    el.parentNode.insertBefore(f, el);
+    f.appendChild(el);
+    el.dataset.v30Framed = "1";
+  }
+  function sweep(){
+    var list = document.querySelectorAll(".tbl");
+    for (var i = 0; i < list.length; i++){
+      var el = list[i];
+      if (el.dataset.v30Framed === "1") continue;
+      var cs = window.getComputedStyle(el);
+      var oy = cs.overflowY, ox = cs.overflowX;
+      if (oy === "auto" || oy === "scroll" || ox === "auto" || ox === "scroll") frame(el);
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", sweep);
+  else sweep();
+  document.addEventListener("click", function(e){
+    if (e.target && e.target.closest && e.target.closest("nav button[data-tab]")) setTimeout(sweep, 150);
+  });
+})();
+</script>
+<script id="skin-v30a-js">
+/* STONE v30（控制台）· 刷新加载器 + 页签切换过场 */
+(function(){
+  var mq = function(q){ return !!(window.matchMedia && window.matchMedia(q).matches); };
+  if (mq("(prefers-reduced-motion: reduce)")) return;
+
+  var spin = document.createElement("span");
+  spin.className = "v30-spin";
+  spin.setAttribute("aria-hidden","true");
+  var btn = document.querySelector("header .row button");
+  if (btn && btn.parentNode) btn.parentNode.insertBefore(spin, btn);
+
+  var sweep = document.createElement("div");
+  sweep.className = "v30-sweep";
+  sweep.setAttribute("aria-hidden","true");
+  document.body.appendChild(sweep);
+
+  var busyT = null;
+  function busy(ms){
+    spin.classList.add("on");
+    clearTimeout(busyT);
+    busyT = setTimeout(function(){ spin.classList.remove("on"); }, ms || 900);
+  }
+  function sweepGo(){
+    sweep.classList.remove("on");
+    void sweep.offsetWidth;
+    sweep.classList.add("on");
+  }
+  function tabIn(name){
+    var sec = document.getElementById("tab-" + name);
+    if (sec){
+      sec.classList.remove("v30-tab-in");
+      void sec.offsetWidth;
+      sec.classList.add("v30-tab-in");
+    }
+    sweepGo();
+    busy(900);
+  }
+
+  if (typeof window.refreshAll === "function"){
+    var o = window.refreshAll;
+    window.refreshAll = function(){ busy(1300); return o.apply(this, arguments); };
+  }
+  if (typeof window.showTab === "function"){
+    var s = window.showTab;
+    window.showTab = function(name){ var r = s.apply(this, arguments); tabIn(name); return r; };
+  }
+
+  /* 首次进页也走一遍入场 */
+  setTimeout(function(){
+    var on = document.querySelector("nav button.on");
+    if (on) tabIn(on.getAttribute("data-tab"));
+  }, 420);
+})();
+</script>
+</body>
+</html>

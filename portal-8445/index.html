@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang='zh-CN' data-skin='stone'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>云染千纹 · 产品与服务</title>
+<style>
+@import url('/fonts/lxgwwenkai-regular.css');
+:root{--gold-edge:linear-gradient(155deg,#F0DFAE 0%,#CDA95E 20%,#9C7E35 52%,#5A4519 82%,#3B2E0E 100%);
+--gold-soft:linear-gradient(155deg,rgba(240,223,174,.50),rgba(156,126,53,.32) 55%,rgba(59,46,14,.45));
+--font-cn-kai:'LXGW WenKai','Kaiti SC','STKaiti',KaiTi,'楷体',serif;}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{font-family:'PingFang SC','Microsoft YaHei',system-ui,sans-serif;font-size:15px;line-height:1.65;color:#E7EFEC;
+background-color:#16302A;
+background-image:radial-gradient(130% 100% at 10% -12%, rgba(96,146,130,.50), transparent 55%),
+radial-gradient(90% 70% at 92% 4%, rgba(197,164,92,.20), transparent 58%),
+radial-gradient(80% 70% at 50% 110%, rgba(12,32,28,.85), transparent 60%),
+linear-gradient(180deg,#22453C 0%,#17332C 48%,#10231E 100%);
+background-attachment:fixed;-webkit-font-smoothing:antialiased}
+body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+.wrap{position:relative;z-index:1;max-w:1120px;margin:0 auto;padding:0 24px 72px}
+.hero{padding:76px 0 50px;border-bottom:1px solid rgba(188,156,82,.14)}
+.eyebrow{font-family:var(--font-cn-kai);font-size:12px;letter-spacing:.22em;color:#D4B97B}
+h1{font-family:var(--font-cn-kai);font-size:38px;line-height:1.3;font-weight:600;letter-spacing:.04em;margin:16px 0 14px;max-width:18em}
+.lede{color:#A6BAB3;font-size:16px;max-width:46em;margin:0 0 26px}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 18px;border-radius:10px;font-size:14px;font-weight:500;
+text-decoration:none;color:#F3E4BE;cursor:pointer;transition:.18s cubic-bezier(.22,.61,.36,1);
+border:1px solid transparent;background:linear-gradient(180deg, rgba(120,96,38,.55), rgba(70,55,20,.45)) padding-box, var(--gold-edge) border-box;
+box-shadow:inset 0 1px 0 rgba(255,250,232,.44), 0 10px 26px rgba(3,12,10,.44)}
+.btn:hover{transform:translateY(-1px);background:linear-gradient(180deg, rgba(146,116,46,.60), rgba(86,67,24,.50)) padding-box, var(--gold-edge) border-box}
+.btn--ghost{background:linear-gradient(180deg, rgba(0,0,0,.50), rgba(0,0,0,.38)) padding-box, var(--gold-soft) border-box;color:#E7EFEC}
+section{padding:44px 0;border-bottom:1px solid rgba(188,156,82,.10)}
+.sec-h{display:flex;align-items:baseline;gap:14px;margin-bottom:20px}
+.sec-h h2{font-family:var(--font-cn-kai);font-size:21px;font-weight:600;margin:0;letter-spacing:.08em;color:#F3E4BE}
+.sec-h span{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:#8FA69E}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(max-width:860px){.grid3,.grid2{grid-template-columns:1fr}h1{font-size:29px}}
+.card{position:relative;border:1px solid transparent;border-radius:14px;padding:18px;
+background:linear-gradient(180deg, rgba(0,0,0,.64), rgba(0,0,0,.50)) padding-box, var(--gold-edge) border-box;
+backdrop-filter:blur(16px) saturate(1.18);-webkit-backdrop-filter:blur(16px) saturate(1.18);
+box-shadow:0 16px 38px rgba(4,14,12,.46), inset 0 1px 0 rgba(255,243,214,.30), inset 0 0 28px rgba(0,0,0,.30)}
+.card h3{font-family:var(--font-cn-kai);margin:0 0 6px;font-size:15px;font-weight:600;letter-spacing:.06em;color:#D8C79A}
+.card p{margin:0 0 12px;color:#8FA69E;font-size:13px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-family:ui-monospace,Consolas,monospace;font-size:10.5px;padding:3px 8px;border-radius:5px;color:#C4D4CE;
+border:1px solid transparent;background:linear-gradient(180deg, rgba(0,0,0,.46), rgba(0,0,0,.34)) padding-box, var(--gold-soft) border-box}
+.todo{display:inline-block;font-family:var(--font-cn-kai);font-size:11px;color:#D4B97B;border:1px dashed rgba(188,156,82,.45);
+border-radius:4px;padding:1px 6px;margin-left:6px}
+.statrow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+@media(max-width:860px){.statrow{grid-template-columns:repeat(2,1fr)}}
+.stat{border:1px solid transparent;border-radius:10px;padding:12px 13px;
+background:linear-gradient(180deg, rgba(0,0,0,.52), rgba(0,0,0,.40)) padding-box, var(--gold-soft) border-box;
+backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+box-shadow:inset 0 1px 0 rgba(255,243,214,.22), 0 6px 18px rgba(4,14,12,.32)}
+.stat span{display:block;font-size:11.5px;color:#8FA69E;margin-bottom:5px}
+.stat b{font-family:ui-monospace,Consolas,monospace;font-size:16px;font-weight:500;color:#E6EDEA}
+.placeholder{border:1px dashed rgba(188,156,82,.22);border-radius:12px;padding:22px;color:#8FA69E;font-size:13.5px;
+background:linear-gradient(180deg, rgba(0,0,0,.42), rgba(0,0,0,.30)) padding-box;backdrop-filter:blur(10px)}
+.placeholder b{display:block;color:#C4D4CE;font-size:14px;margin-bottom:4px;font-weight:500;font-family:var(--font-cn-kai)}
+footer{padding:30px 0 0;color:#6E837D;font-size:12px;font-family:ui-monospace,Consolas,monospace;display:flex;gap:18px;flex-wrap:wrap}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4F8A6D;margin-right:7px;vertical-align:1px}
+.dot.pulse{animation:breathe 2s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.55}50%{opacity:1}}
+</style>
+<!--STONE-V6-START-->
+<style id="v6-font">@import url('/fonts/yr-fonts.css');</style>
+<style id="skin-v6">
+/* ====================================================================
+   STONE v6 · 黑曜石磨砂 + 镶金边 + 更暗的靛石绿（2026-12-06）
+   追加在 v5 之后：同特异性靠顺序取胜；#login .card 等高特异性处单独补规则。
+   金边技法：::after + padding:1px + mask-composite:xor —— 不依赖 background-clip。
+   （实测本机 Chromium 的多层 background-clip 不按层裁剪，金色会铺满整卡，
+     A/B 验证：去掉金色层后卡片像素从 56,45,18 变为 14,29,24。）
+   ==================================================================== */
+html[data-skin="stone"]{
+  --v6-edge:linear-gradient(155deg,#EAD8A8 0%,#C8A961 22%,#8E7232 55%,#4C3B15 85%,#271E09 100%);
+  --v6-edge-hi:linear-gradient(155deg,#FFF4D6 0%,#E6CB86 24%,#B3914A 55%,#6E5724 85%,#3B2D10 100%);
+  --v6-fill:linear-gradient(180deg,rgba(14,18,17,.80),rgba(6,9,9,.88));
+  --v6-fill-hi:linear-gradient(180deg,rgba(24,30,28,.86),rgba(10,14,13,.92));
+  --v6-ease:cubic-bezier(.22,.61,.36,1);
+  --v6-font-ui:'YR Digits','YR Letters',-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',system-ui,sans-serif;
+  --v6-font-btn:'YR Digits','YR Letters','LXGW WenKai','Kaiti SC',STKaiti,KaiTi,'PingFang SC','Microsoft YaHei',serif;
+  --v6-font-num:'YR Digits','JetBrains Mono',ui-monospace,Consolas,monospace;
+  --v6-font-mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+
+/* ---------- 1. 底场：更暗、更沉稳的靛石绿 ---------- */
+html[data-skin="stone"],html[data-skin="stone"] body{background-color:#070E0C !important;}
+html[data-skin="stone"] body{
+  background-image:
+    radial-gradient(120% 90% at 8% -12%, rgba(74,112,100,.24), transparent 58%),
+    radial-gradient(80% 60% at 94% 2%, rgba(190,158,88,.09), transparent 60%),
+    radial-gradient(90% 80% at 50% 118%, rgba(2,7,6,.92), transparent 62%),
+    linear-gradient(180deg,#0E1E1A 0%,#091613 46%,#050C0A 100%) !important;
+  background-attachment:fixed !important;
+  color:#E2EBE7 !important;
+  font-family:var(--v6-font-ui) !important;
+}
+/* 缓慢流动的极光层（真实元素，避免与各页 body::before/::after 冲突） */
+html[data-skin="stone"] .v6-aurora{
+  position:fixed !important;inset:-30% !important;z-index:-1 !important;pointer-events:none !important;
+  background:
+    radial-gradient(36% 30% at 24% 30%, rgba(64,108,96,.22), transparent 70%),
+    radial-gradient(30% 26% at 76% 66%, rgba(168,138,74,.10), transparent 70%),
+    radial-gradient(26% 22% at 52% 12%, rgba(52,92,82,.16), transparent 70%) !important;
+  filter:blur(34px) !important;
+  animation:v6drift 38s ease-in-out infinite alternate !important;
+  will-change:transform;
+}
+@keyframes v6drift{from{transform:translate3d(-2.5%,-1.5%,0) scale(1)}to{transform:translate3d(3%,2.5%,0) scale(1.09)}}
+
+/* ---------- 2. 黑磨砂材质 + 金边 ---------- */
+html[data-skin="stone"] .card,
+html[data-skin="stone"] .gate-card,
+html[data-skin="stone"] .user-menu,
+html[data-skin="stone"] .stat > div,
+html[data-skin="stone"] .gb-item,
+html[data-skin="stone"] .globalbar,
+html[data-skin="stone"] .tag,
+html[data-skin="stone"] .badge,
+html[data-skin="stone"] .pill,
+html[data-skin="stone"] pre,
+html[data-skin="stone"] .tbl,
+html[data-skin="stone"] a.entry,
+html[data-skin="stone"] .placeholder,
+html[data-skin="stone"] button,
+html[data-skin="stone"] .v6-portal .stat,
+html[data-skin="stone"] .v6-portal .btn{
+  position:relative !important;
+  background:var(--v6-fill) !important;
+  border:1px solid transparent !important;
+  backdrop-filter:blur(18px) saturate(1.12) !important;
+  -webkit-backdrop-filter:blur(18px) saturate(1.12) !important;
+  box-shadow:0 18px 40px rgba(0,0,0,.58), inset 0 1px 0 rgba(255,255,255,.05), inset 0 0 36px rgba(0,0,0,.42) !important;
+  color:#E2EBE7 !important;
+}
+html[data-skin="stone"] .card::after,
+html[data-skin="stone"] .gate-card::after,
+html[data-skin="stone"] .user-menu::after,
+html[data-skin="stone"] .stat > div::after,
+html[data-skin="stone"] .gb-item::after,
+html[data-skin="stone"] .globalbar::after,
+html[data-skin="stone"] .tag::after,
+html[data-skin="stone"] .badge::after,
+html[data-skin="stone"] .pill::after,
+html[data-skin="stone"] pre::after,
+html[data-skin="stone"] .tbl::after,
+html[data-skin="stone"] a.entry::after,
+html[data-skin="stone"] .placeholder::after,
+html[data-skin="stone"] button::after,
+html[data-skin="stone"] .v6-portal .stat::after,
+html[data-skin="stone"] .v6-portal .btn::after{
+  content:'' !important;display:block !important;position:absolute !important;inset:0 !important;
+  border-radius:inherit !important;padding:1px !important;
+  background:var(--v6-edge) !important;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0) !important;
+  -webkit-mask-composite:xor !important;mask-composite:exclude !important;
+  pointer-events:none !important;opacity:1 !important;animation:none !important;
+}
+/* 小元件用轻一档的阴影与模糊 */
+html[data-skin="stone"] .tag,
+html[data-skin="stone"] .badge,
+html[data-skin="stone"] .pill,
+html[data-skin="stone"] .gb-item,
+html[data-skin="stone"] .stat > div,
+html[data-skin="stone"] .v6-portal .stat{
+  box-shadow:0 6px 16px rgba(0,0,0,.46), inset 0 1px 0 rgba(255,255,255,.05) !important;
+  backdrop-filter:blur(12px) !important;-webkit-backdrop-filter:blur(12px) !important;
+}
+/* 卡片 hover：金边提亮 + 轻微抬升 */
+html[data-skin="stone"] .card:hover{
+  background:var(--v6-fill-hi) !important;
+  transform:translateY(-2px) !important;
+  box-shadow:0 24px 52px rgba(0,0,0,.66), inset 0 1px 0 rgba(255,244,214,.10), inset 0 0 40px rgba(0,0,0,.44) !important;
+}
+html[data-skin="stone"] .card:hover::after{background:var(--v6-edge-hi) !important;}
+/* 卡片扫光（复用 ::before，iOS21 那条 1px 高光已被 v3 关掉） */
+html[data-skin="stone"] .card::before{
+  content:'' !important;display:block !important;position:absolute !important;top:0 !important;left:-130% !important;
+  width:55% !important;height:100% !important;pointer-events:none !important;
+  background:linear-gradient(100deg,transparent 0%,rgba(234,216,168,.06) 42%,rgba(234,216,168,.13) 50%,transparent 100%) !important;
+  transform:skewX(-18deg) !important;animation:none !important;opacity:0 !important;
+  transition:left .95s var(--v6-ease), opacity .3s linear !important;
+}
+html[data-skin="stone"] .card:hover::before{left:165% !important;opacity:1 !important;}
+
+/* ---------- 3. 按钮：黑曜石 + 金边 + 文楷粗体 ---------- */
+html[data-skin="stone"] button,
+html[data-skin="stone"] .v6-portal .btn{
+  font-family:var(--v6-font-btn) !important;
+  font-weight:700 !important;
+  letter-spacing:.08em !important;
+  box-shadow:0 6px 16px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06) !important;
+  transition:transform .2s var(--v6-ease), box-shadow .2s var(--v6-ease), background .2s var(--v6-ease) !important;
+}
+html[data-skin="stone"] button:hover:not(:disabled),
+html[data-skin="stone"] .v6-portal .btn:hover{
+  background:var(--v6-fill-hi) !important;
+  transform:translateY(-1.5px) !important;
+  box-shadow:0 12px 26px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,244,214,.14) !important;
+}
+html[data-skin="stone"] button:hover:not(:disabled)::after,
+html[data-skin="stone"] .v6-portal .btn:hover::after{background:var(--v6-edge-hi) !important;}
+html[data-skin="stone"] button:active:not(:disabled),
+html[data-skin="stone"] .v6-portal .btn:active{transform:translateY(0) scale(.985) !important;}
+html[data-skin="stone"] button:disabled{opacity:.42 !important;}
+html[data-skin="stone"] button.primary,
+html[data-skin="stone"] #loginBtn{
+  background:linear-gradient(180deg,rgba(27,23,12,.90),rgba(11,9,4,.94)) !important;
+  color:#F0E2BC !important;
+}
+html[data-skin="stone"] button.primary::after,
+html[data-skin="stone"] #loginBtn::after{background:var(--v6-edge-hi) !important;}
+html[data-skin="stone"] button.danger{color:#E9B8AD !important;}
+html[data-skin="stone"] button.danger::after{background:linear-gradient(155deg,#E7B3A6 0%,#C4796A 24%,#8E4638 62%,#4A221C 100%) !important;}
+html[data-skin="stone"] button.ghost{background:rgba(8,11,11,.55) !important;}
+
+/* ---------- 4. 表单控件（替换元素不能用伪元素金边，用实色金线） ---------- */
+html[data-skin="stone"] input,
+html[data-skin="stone"] select,
+html[data-skin="stone"] textarea{
+  background:linear-gradient(180deg,rgba(10,13,13,.84),rgba(5,8,8,.90)) !important;
+  border:1px solid rgba(200,169,97,.26) !important;
+  border-radius:9px !important;
+  color:#E2EBE7 !important;
+  font-family:var(--v6-font-ui) !important;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.5) !important;
+  transition:border-color .2s linear, box-shadow .2s linear !important;
+}
+html[data-skin="stone"] input:focus,
+html[data-skin="stone"] select:focus,
+html[data-skin="stone"] textarea:focus{
+  border-color:rgba(234,216,168,.62) !important;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.5), 0 0 0 3px rgba(200,169,97,.14) !important;
+  outline:none !important;
+}
+html[data-skin="stone"] input::placeholder{color:#5E736C !important;}
+
+/* ---------- 5. 数字 / 字母 / 等宽 ---------- */
+html[data-skin="stone"] .stat b,
+html[data-skin="stone"] .gb-item b,
+html[data-skin="stone"] .num-pop,
+html[data-skin="stone"] .viz-val,
+html[data-skin="stone"] .gauge .g-val,
+html[data-skin="stone"] .vbar .n{
+  font-family:var(--v6-font-num) !important;
+  font-variant-numeric:tabular-nums lining-nums !important;
+  background:none !important;
+  -webkit-background-clip:border-box !important;background-clip:border-box !important;
+  -webkit-text-fill-color:currentColor !important;
+  color:#EDF3F0 !important;
+  font-weight:500 !important;
+}
+html[data-skin="stone"] pre,
+html[data-skin="stone"] code,
+html[data-skin="stone"] .mono{font-family:var(--v6-font-mono) !important;}
+
+/* ---------- 6. 标题与文字 ---------- */
+html[data-skin="stone"] .card h3,
+html[data-skin="stone"] h3{color:#D9C68F !important;}
+html[data-skin="stone"] .muted{color:#8EA49C !important;}
+html[data-skin="stone"] a{color:#C8A961 !important;}
+html[data-skin="stone"] a:hover{color:#EAD8A8 !important;}
+
+/* ---------- 7. 动效 ---------- */
+@keyframes v6fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes v6pulse{0%,100%{opacity:.45;transform:scale(.88)}50%{opacity:1;transform:scale(1.14)}}
+html[data-skin="stone"] .card{animation:none !important;}
+html[data-skin="stone"] .v6-reveal{
+  opacity:0 !important;transform:translateY(18px) !important;
+  transition:opacity .55s var(--v6-ease), transform .55s var(--v6-ease) !important;
+}
+html[data-skin="stone"] .v6-reveal.v6-in{opacity:1 !important;transform:none !important;}
+html[data-skin="stone"] .s.ok i,
+html[data-skin="stone"] .dot{animation:v6pulse 2.6s ease-in-out infinite !important;}
+html[data-skin="stone"] .s.bad i{animation:v6pulse 1.1s ease-in-out infinite !important;}
+
+/* ---------- 8. 无障碍：尊重减少动效 ---------- */
+@media (prefers-reduced-motion: reduce){
+  html[data-skin="stone"] *,html[data-skin="stone"] *::before,html[data-skin="stone"] *::after{
+    animation-duration:.01ms !important;animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;scroll-behavior:auto !important;
+  }
+  html[data-skin="stone"] .v6-aurora{animation:none !important;}
+  html[data-skin="stone"] .v6-reveal{opacity:1 !important;transform:none !important;}
+}
+
+/* ====================================================================
+   STONE v6 · 主站（8445）专属
+   ==================================================================== */
+html[data-skin="stone"] .v6-portal .btn{text-decoration:none !important;}
+html[data-skin="stone"] .v6-portal .btn--ghost{background:rgba(8,11,11,.55) !important;}
+html[data-skin="stone"] .v6-portal .hero{border-bottom:1px solid rgba(200,169,97,.16) !important;}
+html[data-skin="stone"] .v6-portal section{border-bottom:1px solid rgba(200,169,97,.10) !important;}
+html[data-skin="stone"] .v6-portal .todo{border-color:rgba(200,169,97,.45) !important;color:#C8A961 !important;}
+html[data-skin="stone"] .v6-portal footer{color:#7C918A !important;font-family:var(--v6-font-num) !important;}
+
+</style>
+<!--STONE-V6-END-->
+<!--STONE-V7-START-->
+<style id="skin-v7">
+/* ====================================================================
+   STONE v7 · 交互反馈：扫光加强 / 卡片飘起与避让 / 按钮动效 / 面板与下拉出现逻辑
+   追加在 v6 之后（同特异性靠顺序取胜）
+   ==================================================================== */
+
+/* ---------- 1. 扫光更明显 ---------- */
+html[data-skin="stone"] .card::before{
+  width:64% !important;
+  background:linear-gradient(100deg,transparent 0%,rgba(234,216,168,.10) 28%,rgba(255,248,226,.32) 50%,rgba(234,216,168,.10) 72%,transparent 100%) !important;
+  transition:left .85s var(--v6-ease), opacity .25s linear !important;
+}
+
+/* ---------- 2. 卡片飘起（hover 时抬升 + 投影加深 + 金边提亮） ---------- */
+html[data-skin="stone"] .card.v6-lift{
+  transform:translate3d(0,-10px,0) scale(1.022) !important;
+  z-index:8 !important;
+  background:var(--v6-fill-hi) !important;
+  box-shadow:
+    0 38px 78px rgba(0,0,0,.82),
+    0 0 0 1px rgba(234,216,168,.22),
+    0 0 38px rgba(200,169,97,.20),
+    inset 0 1px 0 rgba(255,244,214,.22),
+    inset 0 0 40px rgba(0,0,0,.44) !important;
+  transition:transform .34s cubic-bezier(.22,.61,.36,1), box-shadow .34s ease, background .25s linear !important;
+}
+html[data-skin="stone"] .card.v6-lift::after{background:var(--v6-edge-hi) !important;}
+
+/* ---------- 3. 周边卡片避让（被推开的卡片用 CSS 变量位移） ---------- */
+html[data-skin="stone"] .card.v6-push{
+  transform:translate3d(var(--v6-px,0px),var(--v6-py,0px),0) !important;
+  transition:transform .38s cubic-bezier(.22,.61,.36,1) !important;
+}
+
+/* ---------- 4. 按钮动效：hover 扫光 / 按压下沉 / 键盘焦点环 ---------- */
+html[data-skin="stone"] button::before,
+html[data-skin="stone"] .v6-portal .btn::before{
+  content:'' !important;display:block !important;position:absolute !important;top:0 !important;left:-130% !important;
+  width:70% !important;height:100% !important;pointer-events:none !important;
+  background:linear-gradient(100deg,transparent 0%,rgba(255,248,226,.14) 40%,rgba(255,248,226,.28) 50%,rgba(255,248,226,.14) 60%,transparent 100%) !important;
+  transform:skewX(-20deg) !important;opacity:0 !important;animation:none !important;
+  transition:left .55s var(--v6-ease), opacity .16s linear !important;
+}
+html[data-skin="stone"] button:hover:not(:disabled)::before,
+html[data-skin="stone"] .v6-portal .btn:hover::before{left:155% !important;opacity:1 !important;}
+html[data-skin="stone"] button:active:not(:disabled),
+html[data-skin="stone"] .v6-portal .btn:active{
+  transform:translateY(1px) scale(.972) !important;
+  box-shadow:0 3px 10px rgba(0,0,0,.62), inset 0 2px 6px rgba(0,0,0,.5) !important;
+  transition:transform .07s linear, box-shadow .07s linear !important;
+}
+html[data-skin="stone"] button:focus-visible{
+  outline:2px solid rgba(234,216,168,.72) !important;outline-offset:2px !important;
+}
+html[data-skin="stone"] .v6-portal .btn{overflow:hidden !important;}
+
+/* ---------- 5. 下拉（select）：自绘箭头 + hover/focus 反馈 ---------- */
+html[data-skin="stone"] select{
+  appearance:none !important;-webkit-appearance:none !important;
+  padding-right:30px !important;
+  cursor:pointer !important;
+  background-image:
+    linear-gradient(180deg,rgba(10,13,13,.84),rgba(5,8,8,.90)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23C8A961' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  background-repeat:no-repeat,no-repeat !important;
+  background-position:0 0,right 10px center !important;
+  background-size:auto,10px 6px !important;
+  transition:border-color .2s linear, box-shadow .2s linear, transform .18s var(--v6-ease) !important;
+}
+html[data-skin="stone"] select:hover{border-color:rgba(234,216,168,.48) !important;}
+
+/* ---------- 6. 输出窗口（dock）：展开/收起改为高度+透明度过渡，新输出闪一下 ---------- */
+html[data-skin="stone"] #dock{transition:box-shadow .3s ease !important;}
+html[data-skin="stone"] #dock pre{
+  display:block !important;max-height:240px !important;opacity:1 !important;overflow:hidden !important;
+  transition:max-height .36s var(--v6-ease), opacity .26s linear, padding .3s var(--v6-ease) !important;
+}
+html[data-skin="stone"] #dock.min pre{
+  display:block !important;max-height:0 !important;opacity:0 !important;
+  padding-top:0 !important;padding-bottom:0 !important;
+}
+html[data-skin="stone"] #dock .bar{transition:background .24s var(--v6-ease), color .2s linear !important;}
+html[data-skin="stone"] #dock.v6-flash .bar{animation:v6barflash .9s var(--v6-ease) both !important;}
+@keyframes v6barflash{0%{background:rgba(234,216,168,.20)}100%{background:transparent}}
+
+/* ---------- 7. 运维中心子面板：统一淡入 ---------- */
+html[data-skin="stone"] .ops-pane{animation:v6fade .32s cubic-bezier(.22,.61,.36,1) both !important;}
+
+/* ---------- 8. 落地页账号菜单：条目错峰入场；关闭时先播退场再隐藏 ---------- */
+html[data-skin="stone"] .user-menu:not(.hide) > *{animation:v6menuitem .28s var(--v6-ease) both !important;}
+html[data-skin="stone"] .user-menu:not(.hide) > *:nth-child(1){animation-delay:.03s !important;}
+html[data-skin="stone"] .user-menu:not(.hide) > *:nth-child(2){animation-delay:.07s !important;}
+html[data-skin="stone"] .user-menu:not(.hide) > *:nth-child(3){animation-delay:.11s !important;}
+html[data-skin="stone"] .user-menu:not(.hide) > *:nth-child(4){animation-delay:.15s !important;}
+html[data-skin="stone"] .user-menu:not(.hide) > *:nth-child(5){animation-delay:.19s !important;}
+html[data-skin="stone"] .user-menu.menu-closing{display:block !important;}
+@keyframes v6menuitem{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:none}}
+html[data-skin="stone"] .msg{animation:v6fade .28s var(--v6-ease) both !important;}
+
+/* ---------- 9. 无障碍 ---------- */
+@media (prefers-reduced-motion: reduce){
+  html[data-skin="stone"] .card.v6-lift,
+  html[data-skin="stone"] .card.v6-push{transform:none !important;}
+  html[data-skin="stone"] button::before,
+  html[data-skin="stone"] .v6-portal .btn::before{display:none !important;}
+  html[data-skin="stone"] .user-menu:not(.hide) > *{animation:none !important;}
+  html[data-skin="stone"] #dock pre{transition:none !important;}
+}
+
+</style>
+<!--STONE-V7-END-->
+<!--STONE-V9-START-->
+<style id="skin-v9">
+/* ====================================================================
+   STONE v9 · 去掉"挤开"、金边加粗做金属厚度、过渡更顺滑
+   ==================================================================== */
+
+/* ---------- 1. 不再挤开周边卡片：悬浮卡片只抬高层级 ---------- */
+html[data-skin="stone"] .card.v6-push{
+  transform:none !important;
+  transition:none !important;
+}
+html[data-skin="stone"] .card.v6-lift{
+  z-index:30 !important;
+  transform:translate3d(0,-8px,0) scale(1.018) !important;
+}
+
+/* ---------- 2. 金边加粗 + 金属厚度（2px 金边 + 内侧 1px 暗线 + 外侧微光） ---------- */
+html[data-skin="stone"] .card::after,
+html[data-skin="stone"] .gate-card::after,
+html[data-skin="stone"] .user-menu::after,
+html[data-skin="stone"] .globalbar::after{
+  padding:2px !important;
+  background:linear-gradient(155deg,
+    #FFF6DC 0%, #EBD49A 12%, #C8A961 30%, #8E7232 55%, #5A4619 78%, #2A200A 100%) !important;
+}
+html[data-skin="stone"] .card,
+html[data-skin="stone"] .gate-card,
+html[data-skin="stone"] .user-menu,
+html[data-skin="stone"] .globalbar{
+  box-shadow:
+    0 0 0 1px rgba(200,169,97,.12),
+    0 18px 40px rgba(0,0,0,.58),
+    inset 0 0 0 3px rgba(0,0,0,.46),
+    inset 0 1px 0 rgba(255,244,214,.16),
+    inset 0 0 36px rgba(0,0,0,.42) !important;
+}
+html[data-skin="stone"] .card.v6-lift{
+  box-shadow:
+    0 0 0 1px rgba(234,216,168,.20),
+    0 0 34px rgba(200,169,97,.18),
+    0 38px 78px rgba(0,0,0,.82),
+    inset 0 0 0 3px rgba(0,0,0,.46),
+    inset 0 1px 0 rgba(255,244,214,.24),
+    inset 0 0 40px rgba(0,0,0,.44) !important;
+}
+
+/* ---------- 3. 过渡更顺滑：卡片悬浮/落回统一曲线与时长 ---------- */
+html[data-skin="stone"] .card,
+html[data-skin="stone"] .gate-card,
+html[data-skin="stone"] .user-menu,
+html[data-skin="stone"] .globalbar{
+  transition:
+    transform .46s cubic-bezier(.22,.61,.36,1),
+    box-shadow .46s cubic-bezier(.22,.61,.36,1),
+    background .3s linear,
+    border-color .3s linear !important;
+}
+html[data-skin="stone"] .card.v6-lift{
+  transition:
+    transform .46s cubic-bezier(.22,.61,.36,1),
+    box-shadow .46s cubic-bezier(.22,.61,.36,1),
+    background .3s linear !important;
+}
+html[data-skin="stone"] .card::before{
+  transition:left .9s cubic-bezier(.22,.61,.36,1), opacity .28s linear !important;
+}
+
+/* ---------- 4. 侧栏折叠/展开：宽度、标题、菜单项全部走过渡 ---------- */
+html[data-skin="stone"] aside{
+  transition:
+    width .46s cubic-bezier(.22,.61,.36,1),
+    flex-basis .46s cubic-bezier(.22,.61,.36,1),
+    padding .46s cubic-bezier(.22,.61,.36,1),
+    background .3s linear !important;
+}
+html[data-skin="stone"] .aside-head h1{
+  max-height:64px !important;overflow:hidden !important;
+  transition:opacity .3s linear, max-height .46s cubic-bezier(.22,.61,.36,1), margin .46s cubic-bezier(.22,.61,.36,1) !important;
+}
+html[data-skin="stone"] .shell.nav-collapsed .aside-head h1{
+  display:block !important;opacity:0 !important;max-height:0 !important;margin:0 !important;pointer-events:none !important;
+}
+html[data-skin="stone"] nav button{
+  max-height:46px !important;overflow:hidden !important;
+  transition:
+    background .25s linear, color .22s linear,
+    transform .34s cubic-bezier(.22,.61,.36,1),
+    opacity .3s linear,
+    max-height .46s cubic-bezier(.22,.61,.36,1),
+    padding .46s cubic-bezier(.22,.61,.36,1) !important;
+}
+html[data-skin="stone"] .shell.nav-collapsed .nav-group:not(.on) button{
+  display:block !important;opacity:0 !important;max-height:0 !important;
+  padding-top:0 !important;padding-bottom:0 !important;pointer-events:none !important;
+}
+html[data-skin="stone"] .side-foot #who{
+  max-height:44px !important;overflow:hidden !important;
+  transition:opacity .3s linear, max-height .46s cubic-bezier(.22,.61,.36,1) !important;
+}
+html[data-skin="stone"] .shell.nav-collapsed .side-foot #who{
+  display:block !important;opacity:0 !important;max-height:0 !important;pointer-events:none !important;
+}
+html[data-skin="stone"] .nav-collapse svg{transition:transform .46s cubic-bezier(.22,.61,.36,1) !important;}
+html[data-skin="stone"] .nav-group-title{transition:color .25s linear, letter-spacing .4s cubic-bezier(.22,.61,.36,1) !important;}
+
+/* ---------- 5. 账号菜单开合更顺 ---------- */
+html[data-skin="stone"] .user-menu:not(.hide):not(.menu-closing){
+  animation:v6menupop .34s cubic-bezier(.22,.61,.36,1) both !important;
+}
+html[data-skin="stone"] .user-menu.menu-closing{
+  animation:v6menuclose .24s cubic-bezier(.4,0,.2,1) both !important;
+}
+html[data-skin="stone"] .user-menu:not(.hide) > *{animation:v6menuitem .34s cubic-bezier(.22,.61,.36,1) both !important;}
+
+@media (prefers-reduced-motion: reduce){
+  html[data-skin="stone"] .card,
+  html[data-skin="stone"] .card.v6-lift,
+  html[data-skin="stone"] aside,
+  html[data-skin="stone"] nav button,
+  html[data-skin="stone"] .aside-head h1,
+  html[data-skin="stone"] .side-foot #who{transition:none !important;}
+}
+
+</style>
+<!--STONE-V9-END-->
+<style id="skin-v9b">
+/* ---------- v9b：移除 v3 遗留的卡片入场动画（特异性高于 .card，会压住 hover/落回过渡） ---------- */
+html[data-skin="stone"] .grid > .card:nth-child(n),
+html[data-skin="stone"] .card{animation:none !important;}
+</style>
+<!--STONE-V10-START-->
+<style id="skin-v10">
+/* ====================================================================
+   STONE v10 · 修滚动容器溢出：pre 滚动时内容会画到框外
+   根因：滚动容器上同时叠了 backdrop-filter 与伪元素金边（mask-composite），
+         滚动时裁剪失效，内容被画到盒子外面（实测 scrollTop=80 即可复现）。
+   修法：pre 改用不透明底 + 实色金线，去掉 backdrop-filter 与伪元素。
+   ==================================================================== */
+html[data-skin="stone"] pre{
+  position:static !important;
+  backdrop-filter:none !important;
+  -webkit-backdrop-filter:none !important;
+  background:#0A0E0D !important;
+  border:1px solid rgba(200,169,97,.26) !important;
+  border-radius:10px !important;
+  box-shadow:inset 0 2px 10px rgba(0,0,0,.55) !important;
+  overflow:auto !important;
+  isolation:isolate;
+}
+html[data-skin="stone"] pre::after,
+html[data-skin="stone"] pre::before{
+  display:none !important;
+  content:none !important;
+}
+/* 滚动条贴边不压字 */
+html[data-skin="stone"] pre{scrollbar-gutter:stable;}
+
+</style>
+<!--STONE-V10-END-->
+<!--STONE-V11-START-->
+<style id="skin-v11">
+/* ====================================================================
+   STONE v11 · 性能：动画流畅度优化（电脑端）
+   1) 去掉全屏 filter:blur() 极光层，改为固定合成层 + 只动 transform
+   2) 去掉大面积 backdrop-filter（每帧都要重算背景模糊，是卡顿主因）
+   3) 扫光从 left 改为 transform（left 会触发布局）
+   4) 背景渐变从 body(background-attachment:fixed) 移到固定层，滚动不再重绘
+   ==================================================================== */
+
+/* ---------- 1. 背景与极光 ---------- */
+html[data-skin="stone"] body{
+  background-image:none !important;
+  background-attachment:scroll !important;
+  background-color:#070E0C !important;
+}
+html[data-skin="stone"] .v6-aurora{
+  position:fixed !important;inset:0 !important;z-index:-1 !important;pointer-events:none !important;
+  filter:none !important;
+  background:
+    radial-gradient(120% 90% at 8% -12%, rgba(74,112,100,.24), transparent 58%),
+    radial-gradient(80% 60% at 94% 2%, rgba(190,158,88,.09), transparent 60%),
+    radial-gradient(90% 80% at 50% 118%, rgba(2,7,6,.92), transparent 62%),
+    linear-gradient(180deg,#0E1E1A 0%,#091613 46%,#050C0A 100%) !important;
+  animation:none !important;
+}
+html[data-skin="stone"] .v6-aurora::before{
+  content:'' !important;position:absolute !important;inset:-25% !important;
+  background:
+    radial-gradient(36% 30% at 24% 30%, rgba(64,108,96,.22), transparent 70%),
+    radial-gradient(30% 26% at 76% 66%, rgba(168,138,74,.10), transparent 70%),
+    radial-gradient(26% 22% at 52% 12%, rgba(52,92,82,.16), transparent 70%) !important;
+  animation:v6drift 38s ease-in-out infinite alternate !important;
+  will-change:transform;
+}
+/* 颗粒层用 mix-blend-mode，全屏混合很贵，直接关掉 */
+html[data-skin="stone"] .ios-grain{display:none !important;}
+
+/* ---------- 2. 去掉大面积 backdrop-filter，卡片改更实的黑 ---------- */
+html[data-skin="stone"] .card,
+html[data-skin="stone"] .gate-card,
+html[data-skin="stone"] .user-menu,
+html[data-skin="stone"] .stat > div,
+html[data-skin="stone"] .gb-item,
+html[data-skin="stone"] .globalbar,
+html[data-skin="stone"] .tag,
+html[data-skin="stone"] .badge,
+html[data-skin="stone"] .pill,
+html[data-skin="stone"] .tbl,
+html[data-skin="stone"] a.entry,
+html[data-skin="stone"] .placeholder,
+html[data-skin="stone"] button,
+html[data-skin="stone"] input,
+html[data-skin="stone"] select,
+html[data-skin="stone"] textarea,
+html[data-skin="stone"] .ios-toast,
+html[data-skin="stone"] aside,
+html[data-skin="stone"] #dock,
+html[data-skin="stone"] .gate,
+html[data-skin="stone"] .v6-portal .stat,
+html[data-skin="stone"] .v6-portal .btn{
+  backdrop-filter:none !important;
+  -webkit-backdrop-filter:none !important;
+}
+html[data-skin="stone"] .card,
+html[data-skin="stone"] .gate-card,
+html[data-skin="stone"] .user-menu,
+html[data-skin="stone"] .globalbar,
+html[data-skin="stone"] .stat > div,
+html[data-skin="stone"] .gb-item,
+html[data-skin="stone"] .tag,
+html[data-skin="stone"] .badge,
+html[data-skin="stone"] .pill,
+html[data-skin="stone"] .tbl,
+html[data-skin="stone"] a.entry,
+html[data-skin="stone"] .placeholder,
+html[data-skin="stone"] .v6-portal .stat{
+  background:linear-gradient(180deg,rgba(12,16,15,.90),rgba(5,8,8,.94)) !important;
+}
+html[data-skin="stone"] button,
+html[data-skin="stone"] .v6-portal .btn{
+  background:linear-gradient(180deg,rgba(14,18,17,.92),rgba(6,9,9,.96)) !important;
+}
+html[data-skin="stone"] .gate{background:rgba(4,9,8,.86) !important;}
+
+/* ---------- 3. 扫光改 transform（不触发布局） ---------- */
+html[data-skin="stone"] .card::before{
+  left:0 !important;
+  transform:translate3d(-210%,0,0) skewX(-18deg) !important;
+  will-change:transform, opacity;
+  transition:transform .9s cubic-bezier(.22,.61,.36,1), opacity .28s linear !important;
+}
+html[data-skin="stone"] .card:hover::before,
+html[data-skin="stone"] .card.v6-lift::before{
+  left:0 !important;
+  transform:translate3d(260%,0,0) skewX(-18deg) !important;
+  opacity:1 !important;
+}
+html[data-skin="stone"] button::before,
+html[data-skin="stone"] .v6-portal .btn::before{
+  left:0 !important;
+  transform:translate3d(-190%,0,0) skewX(-20deg) !important;
+  will-change:transform, opacity;
+  transition:transform .55s cubic-bezier(.22,.61,.36,1), opacity .16s linear !important;
+}
+html[data-skin="stone"] button:hover:not(:disabled)::before,
+html[data-skin="stone"] .v6-portal .btn:hover::before{
+  left:0 !important;
+  transform:translate3d(225%,0,0) skewX(-20deg) !important;
+  opacity:1 !important;
+}
+
+</style>
+<!--STONE-V11-END-->
+<!--STONE-V12A-START-->
+<style id="skin-v12a">
+/* ====================================================================
+   STONE v12 · 金属边框：拉丝鎏金 + 银色高光
+   层次（由上到下）：拉丝细纹 → 高光带 → 银白起点 + 鎏金主色
+   ==================================================================== */
+html[data-skin="stone"]{
+  --v12-metal:
+    repeating-linear-gradient(115deg, rgba(255,255,255,.24) 0 1px, rgba(0,0,0,.20) 1px 2px),
+    linear-gradient(155deg, rgba(255,255,255,.62) 0%, rgba(255,255,255,0) 15%, rgba(255,255,255,.30) 30%, rgba(255,255,255,0) 42%, rgba(255,255,255,.16) 58%, rgba(0,0,0,.30) 100%),
+    linear-gradient(155deg, #F2F5F7 0%, #D5DCE2 4%, #F7E9B8 10%, #EDC972 20%, #D4A84B 36%, #A9812D 56%, #6C4F17 78%, #2C2009 100%);
+  --v12-metal-hi:
+    repeating-linear-gradient(115deg, rgba(255,255,255,.28) 0 1px, rgba(0,0,0,.14) 1px 2px),
+    linear-gradient(155deg, rgba(255,255,255,.72) 0%, rgba(255,255,255,0) 14%, rgba(255,255,255,.38) 28%, rgba(255,255,255,0) 40%, rgba(255,255,255,.22) 56%, rgba(0,0,0,.22) 100%),
+    linear-gradient(155deg, #FFFFFF 0%, #E3E9EE 4%, #FFF3CC 10%, #F5D785 20%, #DDB453 36%, #B58B32 56%, #7A5A1C 78%, #33260B 100%);
+}
+/* 大容器：3px 金属边 */
+html[data-skin="stone"] .card::after,
+html[data-skin="stone"] .gate-card::after,
+html[data-skin="stone"] .user-menu::after,
+html[data-skin="stone"] .globalbar::after{
+  padding:3px !important;
+  background:var(--v12-metal) !important;
+}
+/* 小元件：2px 金属边 */
+html[data-skin="stone"] .stat > div::after,
+html[data-skin="stone"] .gb-item::after,
+html[data-skin="stone"] .tag::after,
+html[data-skin="stone"] .badge::after,
+html[data-skin="stone"] .pill::after,
+html[data-skin="stone"] .tbl::after,
+html[data-skin="stone"] a.entry::after,
+html[data-skin="stone"] .placeholder::after,
+html[data-skin="stone"] .v6-portal .stat::after{
+  padding:2px !important;
+  background:var(--v12-metal) !important;
+}
+/* 按钮：1px 金属边 */
+html[data-skin="stone"] button::after,
+html[data-skin="stone"] .v6-portal .btn::after{
+  background:var(--v12-metal) !important;
+}
+/* hover / 抬起：切到更亮的一档 */
+html[data-skin="stone"] .card:hover::after,
+html[data-skin="stone"] .card.v6-lift::after,
+html[data-skin="stone"] .gate-card:hover::after,
+html[data-skin="stone"] .user-menu:hover::after,
+html[data-skin="stone"] button:hover:not(:disabled)::after,
+html[data-skin="stone"] .v6-portal .btn:hover::after,
+html[data-skin="stone"] .stat > div:hover::after,
+html[data-skin="stone"] .v6-portal .stat:hover::after{
+  background:var(--v12-metal-hi) !important;
+}
+
+</style>
+<!--STONE-V12A-END-->
+<!--STONE-V12B-START-->
+<style id="skin-v12b">
+/* ====================================================================
+   STONE v12b · 主站（8445）介绍页：四分之一圆触发器 + 全屏迸发导航 + 异形分区
+   ==================================================================== */
+.v6-portal .page{
+  position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 28px 120px;
+}
+.v6-portal .sec{
+  padding:104px 0;border-top:1px solid rgba(200,169,97,.12);border-bottom:0 !important;position:relative;
+}
+.v6-portal .sec:first-child{border-top:0;}
+.v6-portal .hero{
+  min-height:76vh;display:flex;flex-direction:column;justify-content:center;padding-top:128px;
+}
+.v6-portal .hero h1{
+  font-family:var(--font-cn-kai);font-size:clamp(34px,5vw,62px);line-height:1.24;
+  letter-spacing:.04em;margin:18px 0 16px;max-width:15em;color:#F3E4BE;
+}
+.v6-portal .lede{color:#A6BAB3;font-size:16px;max-width:44em;margin:0 0 28px;line-height:1.75}
+.v6-portal .sec-h{display:flex;align-items:baseline;gap:14px;margin-bottom:26px;flex-wrap:wrap}
+.v6-portal .sec-h h2{font-family:var(--font-cn-kai);font-size:26px;font-weight:600;margin:0;letter-spacing:.08em;color:#F3E4BE}
+.v6-portal .sec-h span{font-family:var(--v6-font-num);font-size:11.5px;color:#8FA69E;letter-spacing:.08em}
+.v6-portal .split{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;align-items:stretch}
+.v6-portal .stack{display:grid;gap:12px}
+.v6-portal .card.big{padding:26px}
+.v6-portal .card.big h3{font-size:22px}
+.v6-portal .card.big p{font-size:14.5px;line-height:1.8}
+.v6-portal .mono{font-family:var(--v6-font-num);font-size:19px;color:#EDF3F0;margin:6px 0 4px}
+.v6-portal .muted{color:#8FA69E;font-size:12.5px;margin:0}
+.v6-portal .note{margin:14px 0 0;color:#8FA69E;font-size:12.5px}
+.v6-portal .team-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.v6-portal .timeline{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.v6-portal .timeline li{
+  display:grid;grid-template-columns:96px 1fr;gap:18px;align-items:baseline;
+  padding:16px 20px;border-radius:12px;position:relative;
+  background:linear-gradient(180deg,rgba(12,16,15,.90),rgba(5,8,8,.94));
+  border:1px solid rgba(200,169,97,.20);
+}
+.v6-portal .timeline .t{font-family:var(--v6-font-num);color:#C8A961;font-size:14px;letter-spacing:.06em}
+.v6-portal .timeline .d{color:#E2EBE7;font-size:15px}
+.v6-portal .placeholder.wide{max-width:720px}
+.v6-portal footer{
+  padding:34px 0 0;color:#7C918A;font-size:12px;font-family:var(--v6-font-num);
+  display:flex;gap:18px;flex-wrap:wrap;border-top:1px solid rgba(200,169,97,.12);margin-top:40px;
+}
+
+/* ---------- 左上角四分之一圆触发器 ---------- */
+.v6-portal .orb{
+  position:fixed;top:0;left:0;width:96px;height:96px;z-index:80;
+  margin:0;padding:0;border:0;cursor:pointer;background:transparent;
+  border-radius:0 0 100% 0;overflow:hidden;
+  transition:transform .34s cubic-bezier(.22,.61,.36,1);
+}
+.v6-portal .orb::after{
+  content:'';position:absolute;inset:0;border-radius:inherit;padding:3px;
+  background:var(--v12-metal);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  pointer-events:none;
+}
+.v6-portal .orb-face{
+  position:absolute;inset:0;border-radius:inherit;
+  background:linear-gradient(135deg,rgba(16,22,20,.96),rgba(6,9,9,.98));
+  display:grid;place-content:center;gap:7px;padding:0 0 14px 14px;
+}
+.v6-portal .orb-face i{
+  display:block;width:26px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,#F0E2BC,#C8A961);
+  transition:transform .34s cubic-bezier(.22,.61,.36,1), opacity .25s linear;
+}
+.v6-portal .orb:hover{transform:scale(1.06);}
+.v6-portal .orb:hover::after{background:var(--v12-metal-hi);}
+html.v12-nav-open .v6-portal .orb-face i:nth-child(1){transform:translateY(9px) rotate(45deg);}
+html.v12-nav-open .v6-portal .orb-face i:nth-child(2){opacity:0;}
+html.v12-nav-open .v6-portal .orb-face i:nth-child(3){transform:translateY(-9px) rotate(-45deg);}
+
+/* ---------- 全屏迸发导航 ---------- */
+.v6-portal .burst-ring{
+  position:fixed;left:-150vmax;top:-150vmax;width:300vmax;height:300vmax;border-radius:50%;
+  z-index:75;pointer-events:none;
+  transform:scale(0);transform-origin:50% 50%;
+  transition:transform .82s cubic-bezier(.7,0,.2,1);
+  padding:5px;
+  background:var(--v12-metal);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+}
+html.v12-nav-open .v6-portal .burst-ring{transform:scale(1);}
+.v6-portal .burst{
+  position:fixed;inset:0;z-index:70;
+  clip-path:circle(0px at 0 0);
+  visibility:hidden;
+  transition:clip-path .82s cubic-bezier(.7,0,.2,1), visibility 0s linear .82s;
+  background:
+    radial-gradient(120% 90% at 8% -12%, rgba(74,112,100,.30), transparent 58%),
+    radial-gradient(80% 60% at 94% 2%, rgba(190,158,88,.10), transparent 60%),
+    linear-gradient(180deg,#0E1E1A 0%,#091613 46%,#050C0A 100%);
+}
+html.v12-nav-open .v6-portal .burst{
+  clip-path:circle(150vmax at 0 0);
+  visibility:visible;
+  transition:clip-path .82s cubic-bezier(.7,0,.2,1), visibility 0s linear 0s;
+}
+html.v12-nav-open{overflow:hidden;}
+.v6-portal .burst-nav{
+  position:absolute;inset:0;max-width:1080px;margin:0 auto;padding:120px 32px;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 56px;align-content:center;
+}
+.v6-portal .burst-item{
+  display:grid;grid-template-columns:auto 1fr;column-gap:20px;align-items:baseline;
+  padding:20px 24px;border-radius:14px;text-decoration:none;color:#E2EBE7;
+  border:1px solid transparent;position:relative;
+  opacity:0;transform:translateY(20px);
+}
+html.v12-nav-open .v6-portal .burst-item{animation:v12item .52s cubic-bezier(.22,.61,.36,1) both;}
+html.v12-nav-open .v6-portal .burst-item:nth-child(1){animation-delay:.34s}
+html.v12-nav-open .v6-portal .burst-item:nth-child(2){animation-delay:.40s}
+html.v12-nav-open .v6-portal .burst-item:nth-child(3){animation-delay:.46s}
+html.v12-nav-open .v6-portal .burst-item:nth-child(4){animation-delay:.52s}
+html.v12-nav-open .v6-portal .burst-item:nth-child(5){animation-delay:.58s}
+html.v12-nav-open .v6-portal .burst-item:nth-child(6){animation-delay:.64s}
+@keyframes v12item{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.v6-portal .burst-item .idx{
+  font-family:var(--v6-font-num);font-size:12.5px;letter-spacing:.22em;color:#C8A961;
+}
+.v6-portal .burst-item .t{
+  font-family:var(--font-cn-kai);font-size:clamp(26px,3.4vw,42px);letter-spacing:.06em;color:#F0E2BC;
+  transition:color .25s linear;
+}
+.v6-portal .burst-item .s{grid-column:2;font-size:13px;color:#8EA49C;margin-top:6px}
+.v6-portal .burst-item:hover{background:rgba(255,255,255,.035);border-color:rgba(200,169,97,.30)}
+.v6-portal .burst-item:hover .t{color:#FFF3CC}
+.v6-portal .burst-close{
+  position:absolute;top:26px;right:26px;width:46px;height:46px;border-radius:50%;
+  font-size:20px;line-height:1;color:#E2EBE7;
+}
+@media (max-width:860px){
+  .v6-portal .split{grid-template-columns:1fr}
+  .v6-portal .team-grid{grid-template-columns:1fr}
+  .v6-portal .burst-nav{grid-template-columns:1fr;gap:14px;padding:96px 20px}
+  .v6-portal .orb{width:78px;height:78px}
+  .v6-portal .sec{padding:72px 0}
+}
+@media (prefers-reduced-motion: reduce){
+  .v6-portal .burst,.v6-portal .burst-ring,.v6-portal .orb{transition:none !important}
+  html.v12-nav-open .v6-portal .burst-item{animation:none !important;opacity:1 !important;transform:none !important}
+}
+
+</style>
+<!--STONE-V12B-END-->
+<style id="skin-v12c">/* v12c：右上角关闭按钮提到导航层之上并做实 */
+.v6-portal .burst-close{
+  position:absolute;top:26px;right:26px;width:48px;height:48px;border-radius:50%;
+  display:grid !important;place-items:center !important;
+  font-size:22px;line-height:1;color:#F0E2BC !important;
+  background:linear-gradient(180deg,rgba(22,28,26,.96),rgba(10,14,13,.98)) !important;
+  z-index:3 !important;
+}
+</style>
+<style id="skin-v12d">/* v12d：v6 给所有 button 加了 position:relative !important，会压掉触发器与关闭按钮的定位 */
+.v6-portal .orb{position:fixed !important;}
+.v6-portal .burst-close{position:absolute !important;}
+</style>
+<!--STONE-V13-START-->
+<style id="skin-v13">
+/* ====================================================================
+   STONE v13 · 银线：更细、更亮、沿边框方向螺旋渐进 + 泛光
+   做法：把"银白"从整块线性渐变改成锥形渐变（绕中心一圈），
+        高光沿边框方向走；亮处接近纯白并带泛光，暗处让出鎏金。
+   ==================================================================== */
+@property --v13-angle{ syntax:'<angle>'; inherits:false; initial-value:210deg; }
+
+html[data-skin="stone"]{
+  /* 静态：银线沿边渐进（两段亮带 + 渐隐），底下仍是鎏金 */
+  --v13-metal:
+    repeating-linear-gradient(115deg, rgba(255,255,255,.30) 0 1px, rgba(0,0,0,.24) 1px 2px),
+    conic-gradient(from var(--v13-angle) at 50% 50%,
+      rgba(255,255,255,.96) 0deg,
+      rgba(236,242,247,.86) 9deg,
+      rgba(190,200,208,.34) 24deg,
+      rgba(255,255,255,0) 44deg,
+      rgba(255,255,255,.52) 76deg,
+      rgba(214,222,229,.24) 96deg,
+      rgba(255,255,255,0) 122deg,
+      rgba(0,0,0,.34) 186deg,
+      rgba(255,255,255,.26) 244deg,
+      rgba(0,0,0,.30) 306deg,
+      rgba(255,255,255,.96) 360deg),
+    linear-gradient(155deg, #F7E9B8 0%, #EDC972 18%, #D4A84B 36%, #A9812D 58%, #6C4F17 80%, #2C2009 100%);
+  --v13-metal-hi:
+    repeating-linear-gradient(115deg, rgba(255,255,255,.34) 0 1px, rgba(0,0,0,.18) 1px 2px),
+    conic-gradient(from var(--v13-angle) at 50% 50%,
+      rgba(255,255,255,1) 0deg,
+      rgba(244,248,251,.94) 12deg,
+      rgba(206,215,223,.42) 30deg,
+      rgba(255,255,255,0) 54deg,
+      rgba(255,255,255,.66) 88deg,
+      rgba(226,233,239,.30) 112deg,
+      rgba(255,255,255,0) 140deg,
+      rgba(0,0,0,.26) 200deg,
+      rgba(255,255,255,.34) 258deg,
+      rgba(0,0,0,.22) 316deg,
+      rgba(255,255,255,1) 360deg),
+    linear-gradient(155deg, #FFF3CC 0%, #F5D785 18%, #DDB453 36%, #B58B32 58%, #7A5A1C 80%, #33260B 100%);
+}
+/* 金属环：静态用 --v13-metal；悬浮时高光沿边框缓慢旋转（螺旋渐进） */
+html[data-skin="stone"] .card::after,
+html[data-skin="stone"] .gate-card::after,
+html[data-skin="stone"] .user-menu::after,
+html[data-skin="stone"] .globalbar::after,
+html[data-skin="stone"] .stat > div::after,
+html[data-skin="stone"] .gb-item::after,
+html[data-skin="stone"] .tag::after,
+html[data-skin="stone"] .badge::after,
+html[data-skin="stone"] .pill::after,
+html[data-skin="stone"] .tbl::after,
+html[data-skin="stone"] a.entry::after,
+html[data-skin="stone"] .placeholder::after,
+html[data-skin="stone"] button::after,
+html[data-skin="stone"] .v6-portal .stat::after,
+html[data-skin="stone"] .v6-portal .btn::after{
+  background:var(--v13-metal) !important;
+}
+html[data-skin="stone"] .card:hover::after,
+html[data-skin="stone"] .card.v6-lift::after,
+html[data-skin="stone"] .gate-card:hover::after,
+html[data-skin="stone"] .user-menu:hover::after,
+html[data-skin="stone"] .globalbar:hover::after,
+html[data-skin="stone"] .stat > div:hover::after,
+html[data-skin="stone"] .v6-portal .stat:hover::after,
+html[data-skin="stone"] button:hover:not(:disabled)::after,
+html[data-skin="stone"] .v6-portal .btn:hover::after{
+  background:var(--v13-metal-hi) !important;
+  animation:v13spin 3.2s linear infinite;
+}
+@keyframes v13spin{ to{ --v13-angle:570deg; } }
+
+/* 泛光：外圈微光 + 内侧一线亮边 */
+html[data-skin="stone"] .card,
+html[data-skin="stone"] .gate-card,
+html[data-skin="stone"] .user-menu,
+html[data-skin="stone"] .globalbar{
+  box-shadow:
+    0 0 0 1px rgba(255,248,226,.10),
+    0 0 18px rgba(234,216,168,.16),
+    0 18px 40px rgba(0,0,0,.58),
+    inset 0 0 0 3px rgba(0,0,0,.46),
+    inset 0 1px 0 rgba(255,248,226,.22),
+    inset 0 0 36px rgba(0,0,0,.42) !important;
+}
+html[data-skin="stone"] .card.v6-lift{
+  box-shadow:
+    0 0 0 1px rgba(255,248,226,.18),
+    0 0 26px rgba(234,216,168,.26),
+    0 0 44px rgba(200,169,97,.20),
+    0 38px 78px rgba(0,0,0,.82),
+    inset 0 0 0 3px rgba(0,0,0,.46),
+    inset 0 1px 0 rgba(255,248,226,.30),
+    inset 0 0 40px rgba(0,0,0,.44) !important;
+}
+@media (prefers-reduced-motion: reduce){
+  html[data-skin="stone"] .card:hover::after,
+  html[data-skin="stone"] .card.v6-lift::after,
+  html[data-skin="stone"] button:hover:not(:disabled)::after,
+  html[data-skin="stone"] .v6-portal .btn:hover::after{animation:none !important;}
+}
+
+</style>
+<!--STONE-V13-END-->
+<style id="skin-v13b">/* v13b：金属环伪元素在 v6 里有 animation:none !important，这里必须用 !important 才能起旋转 */
+html[data-skin="stone"] .card:hover::after,
+html[data-skin="stone"] .card.v6-lift::after,
+html[data-skin="stone"] .gate-card:hover::after,
+html[data-skin="stone"] .user-menu:hover::after,
+html[data-skin="stone"] .globalbar:hover::after,
+html[data-skin="stone"] .stat > div:hover::after,
+html[data-skin="stone"] .v6-portal .stat:hover::after,
+html[data-skin="stone"] button:hover:not(:disabled)::after,
+html[data-skin="stone"] .v6-portal .btn:hover::after{
+  animation:v13spin 3.2s linear infinite !important;
+}
+@media (prefers-reduced-motion: reduce){
+  html[data-skin="stone"] .card:hover::after,
+  html[data-skin="stone"] .card.v6-lift::after,
+  html[data-skin="stone"] .gate-card:hover::after,
+  html[data-skin="stone"] .user-menu:hover::after,
+  html[data-skin="stone"] .globalbar:hover::after,
+  html[data-skin="stone"] .stat > div:hover::after,
+  html[data-skin="stone"] .v6-portal .stat:hover::after,
+  html[data-skin="stone"] button:hover:not(:disabled)::after,
+  html[data-skin="stone"] .v6-portal .btn:hover::after{
+    animation:none !important;
+  }
+}
+</style>
+<style id="skin-v13c">/* v13c：把金属渐变变量下沉到金属环伪元素自身，
+   否则 var(--v13-angle) 会在根元素上就被解析，伪元素上的旋转动画改不动它 */
+html[data-skin="stone"] .card::after,
+html[data-skin="stone"] .gate-card::after,
+html[data-skin="stone"] .user-menu::after,
+html[data-skin="stone"] .globalbar::after,
+html[data-skin="stone"] .stat > div::after,
+html[data-skin="stone"] .gb-item::after,
+html[data-skin="stone"] .tag::after,
+html[data-skin="stone"] .badge::after,
+html[data-skin="stone"] .pill::after,
+html[data-skin="stone"] .tbl::after,
+html[data-skin="stone"] a.entry::after,
+html[data-skin="stone"] .placeholder::after,
+html[data-skin="stone"] button::after,
+html[data-skin="stone"] .v6-portal .stat::after,
+html[data-skin="stone"] .v6-portal .btn::after{
+  --v13-base:
+    repeating-linear-gradient(115deg, rgba(255,255,255,.30) 0 1px, rgba(0,0,0,.24) 1px 2px),
+    conic-gradient(from var(--v13-angle) at 50% 50%,
+      rgba(255,255,255,.96) 0deg, rgba(236,242,247,.86) 9deg, rgba(190,200,208,.34) 24deg,
+      rgba(255,255,255,0) 44deg, rgba(255,255,255,.52) 76deg, rgba(214,222,229,.24) 96deg,
+      rgba(255,255,255,0) 122deg, rgba(0,0,0,.34) 186deg, rgba(255,255,255,.26) 244deg,
+      rgba(0,0,0,.30) 306deg, rgba(255,255,255,.96) 360deg),
+    linear-gradient(155deg, #F7E9B8 0%, #EDC972 18%, #D4A84B 36%, #A9812D 58%, #6C4F17 80%, #2C2009 100%);
+  --v13-hi:
+    repeating-linear-gradient(115deg, rgba(255,255,255,.34) 0 1px, rgba(0,0,0,.18) 1px 2px),
+    conic-gradient(from var(--v13-angle) at 50% 50%,
+      rgba(255,255,255,1) 0deg, rgba(244,248,251,.94) 12deg, rgba(206,215,223,.42) 30deg,
+      rgba(255,255,255,0) 54deg, rgba(255,255,255,.66) 88deg, rgba(226,233,239,.30) 112deg,
+      rgba(255,255,255,0) 140deg, rgba(0,0,0,.26) 200deg, rgba(255,255,255,.34) 258deg,
+      rgba(0,0,0,.22) 316deg, rgba(255,255,255,1) 360deg),
+    linear-gradient(155deg, #FFF3CC 0%, #F5D785 18%, #DDB453 36%, #B58B32 58%, #7A5A1C 80%, #33260B 100%);
+  background:var(--v13-base) !important;
+}
+html[data-skin="stone"] .card:hover::after,
+html[data-skin="stone"] .card.v6-lift::after,
+html[data-skin="stone"] .gate-card:hover::after,
+html[data-skin="stone"] .user-menu:hover::after,
+html[data-skin="stone"] .globalbar:hover::after,
+html[data-skin="stone"] .stat > div:hover::after,
+html[data-skin="stone"] .v6-portal .stat:hover::after,
+html[data-skin="stone"] button:hover:not(:disabled)::after,
+html[data-skin="stone"] .v6-portal .btn:hover::after{
+  background:var(--v13-hi) !important;
+  animation:v13spin 3.2s linear infinite !important;
+}
+@media (prefers-reduced-motion: reduce){
+html[data-skin="stone"] .card:hover::after,
+html[data-skin="stone"] .card.v6-lift::after,
+html[data-skin="stone"] .gate-card:hover::after,
+html[data-skin="stone"] .user-menu:hover::after,
+html[data-skin="stone"] .globalbar:hover::after,
+html[data-skin="stone"] .stat > div:hover::after,
+html[data-skin="stone"] .v6-portal .stat:hover::after,
+html[data-skin="stone"] button:hover:not(:disabled)::after,
+html[data-skin="stone"] .v6-portal .btn:hover::after{
+    animation:none !important;
+  }
+}
+</style>
+<!--STONE-V14-START-->
+<style id="skin-v14">
+/* ====================================================================
+   STONE v14 · 四分之一圆触发器：古建角花（雀替/挂落）沿弧边 + 图形居中修正
+   ==================================================================== */
+/* 图形居中：原先 padding 把三横/叉推到了 (55,41)，四分之一圆的视觉中心约在 (41,41) */
+.v6-portal .orb-face{
+  padding:0 14px 14px 0 !important;
+}
+/* 角花：自绘 SVG，沿弧边"划"出来 */
+.v6-portal .orb-orn{
+  position:absolute;inset:0;width:100%;height:100%;
+  pointer-events:none;overflow:visible;
+}
+.v6-portal .orb-orn path,
+.v6-portal .orb-orn circle{
+  fill:none;stroke:url(#orbGold);stroke-linecap:round;stroke-linejoin:round;
+}
+.v6-portal .orb-orn .d1{stroke-width:1.1;}
+.v6-portal .orb-orn .d2{stroke-width:0.9;opacity:.92;}
+.v6-portal .orb-orn .d3{stroke-width:0.9;stroke-dasharray:3.2 2.2;opacity:.7;}
+.v6-portal .orb-orn .ruyi{stroke-width:0.95;opacity:.9;}
+.v6-portal .orb-orn .ruyi.in{stroke-width:0.75;opacity:.7;}
+.v6-portal .orb-orn .hook{stroke-width:0.95;opacity:.9;}
+.v6-portal .orb-orn .pearl{fill:url(#orbGold);stroke:none;}
+.v6-portal .orb-orn .draw{
+  stroke-dasharray:1;stroke-dashoffset:1;
+  animation:orbDraw 1.5s cubic-bezier(.22,.61,.36,1) both;
+}
+.v6-portal .orb-orn .d1{animation-delay:.25s;}
+.v6-portal .orb-orn .d2{animation-delay:.55s;}
+.v6-portal .orb-orn .d3{animation-delay:.85s;}
+.v6-portal .orb-orn .pearl{opacity:0;animation:orbPearl .45s ease both;}
+.v6-portal .orb-orn .ruyi,.v6-portal .orb-orn .hook{
+  opacity:0;animation:orbFade .6s ease both;animation-delay:1.05s;
+}
+@keyframes orbDraw{ to{ stroke-dashoffset:0; } }
+@keyframes orbPearl{ from{opacity:0;transform:scale(.4)} to{opacity:1;transform:none} }
+@keyframes orbFade{ from{opacity:0} to{opacity:.9} }
+.v6-portal .orb-orn .pearl{transform-box:fill-box;transform-origin:center;}
+/* 悬浮时角花微微提亮 */
+.v6-portal .orb:hover .orb-orn{filter:brightness(1.18);}
+@media (prefers-reduced-motion: reduce){
+  .v6-portal .orb-orn .draw{animation:none !important;stroke-dashoffset:0 !important;}
+  .v6-portal .orb-orn .pearl,
+  .v6-portal .orb-orn .ruyi,
+  .v6-portal .orb-orn .hook{animation:none !important;opacity:1 !important;}
+}
+
+</style>
+<!--STONE-V14-END-->
+<!--STONE-V15-START-->
+<style id="skin-v15">
+/* ====================================================================
+   STONE v15 · 四角角花 + 边条花纹（闪黑底 + 金回纹 + 发光银边）
+   角花内联 SVG（不用 <use>）；按钮上是同一图案等比例缩小
+   ==================================================================== */
+.v6-portal .yr-defs{position:absolute;width:0;height:0;overflow:hidden}
+
+/* ---------- 通用笔画（角花与边条花纹共用） ---------- */
+.v6-portal .frame-corner path,
+.v6-portal .frame-corner circle,
+.v6-portal .orb-orn path,
+.v6-portal .orb-orn circle,
+.v6-portal .yr-defs path,
+.v6-portal .yr-defs circle{
+  fill:none;stroke-linecap:round;stroke-linejoin:round;
+}
+.v6-portal .silver{stroke:url(#yr-silver);stroke-width:1.5;}
+.v6-portal .silver-glow{stroke:#D8E8F6;stroke-width:5.5;opacity:.20;}
+.v6-portal .goldband{fill:url(#yr-gold);stroke:#2A2009;stroke-width:.5;}
+.v6-portal .gold-hi{stroke:#FFF8E2;stroke-width:.9;opacity:.75;}
+.v6-portal .gold-lo{stroke:#241B07;stroke-width:1.1;opacity:.85;}
+.v6-portal .pearl{fill:url(#yr-silver);stroke:none;}
+.v6-portal .fret{stroke:url(#yr-gold);stroke-width:1.05;}
+.v6-portal .draw{stroke:url(#yr-gold);stroke-width:.95;opacity:.9;}
+.v6-portal .ruyi{stroke:url(#yr-gold);stroke-width:1.05;opacity:.92;}
+.v6-portal .ruyi.in{stroke-width:.8;opacity:.7;}
+.v6-portal .hook{stroke:url(#yr-gold);stroke-width:1.05;opacity:.92;}
+
+/* ---------- 框架：四边条带 + 三个装饰角 ---------- */
+.v6-portal .frame{position:fixed;inset:0;z-index:60;pointer-events:none}
+.v6-portal .frame-band{position:absolute;display:block}
+.v6-portal .frame-band.top{top:0;left:120px;width:calc(100% - 240px);height:14px}
+.v6-portal .frame-band.bottom{bottom:0;left:120px;width:calc(100% - 240px);height:14px}
+.v6-portal .frame-band.left{left:0;top:120px;height:calc(100% - 240px);width:14px}
+.v6-portal .frame-band.right{right:0;top:120px;height:calc(100% - 240px);width:14px}
+.v6-portal .frame-corner{position:absolute;width:120px;height:120px;display:block}
+.v6-portal .frame-corner.tr{top:0;right:0;transform:scaleX(-1)}
+.v6-portal .frame-corner.bl{bottom:0;left:0;transform:scaleY(-1)}
+.v6-portal .frame-corner.br{bottom:0;right:0;transform:scale(-1,-1)}
+
+/* ---------- 按钮上的角花：同一图案等比例缩小 ---------- */
+.v6-portal .orb-orn{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.v6-portal .orb-orn .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:orbDraw 1.5s cubic-bezier(.22,.61,.36,1) both}
+.v6-portal .orb-orn .d2{animation-delay:.55s}
+.v6-portal .orb-orn .d3{animation-delay:.85s}
+.v6-portal .orb-orn .pearl{opacity:0;animation:orbPearl .45s ease both;transform-box:fill-box;transform-origin:center}
+.v6-portal .orb-orn .fret{opacity:0;animation:orbFade .5s ease both}
+.v6-portal .orb-orn .ruyi,
+.v6-portal .orb-orn .hook{opacity:0;animation:orbFade .6s ease both;animation-delay:1.05s}
+@keyframes orbDraw{ to{ stroke-dashoffset:0; } }
+@keyframes orbPearl{ from{opacity:0;transform:scale(.4)} to{opacity:1;transform:none} }
+@keyframes orbFade{ from{opacity:0} to{opacity:.92} }
+.v6-portal .orb:hover .orb-orn{filter:brightness(1.18)}
+
+/* 页面内容让出边框 */
+.v6-portal .page{padding:0 64px 140px}
+.v6-portal .hero{padding-top:152px}
+@media (max-width:860px){
+  .v6-portal .frame-band.top{left:76px;width:calc(100% - 152px);height:10px}
+  .v6-portal .frame-band.bottom{left:76px;width:calc(100% - 152px);height:10px}
+  .v6-portal .frame-band.left{top:76px;height:calc(100% - 152px);width:10px}
+  .v6-portal .frame-band.right{top:76px;height:calc(100% - 152px);width:10px}
+  .v6-portal .frame-corner{width:76px;height:76px}
+  .v6-portal .page{padding:0 24px 130px}
+  .v6-portal .hero{padding-top:120px}
+}
+@media (prefers-reduced-motion: reduce){
+  .v6-portal .orb-orn .draw{animation:none !important;stroke-dashoffset:0 !important}
+  .v6-portal .orb-orn .pearl,
+  .v6-portal .orb-orn .fret,
+  .v6-portal .orb-orn .ruyi,
+  .v6-portal .orb-orn .hook{animation:none !important;opacity:1 !important}
+}
+
+</style>
+<!--STONE-V15-END-->
+<style id="skin-v15c">/* v15c：材质规则加 !important —— 通用 fill:none 规则特异性更高，会把金镯填充和联珠压掉 */
+.v6-portal .silver{stroke:url(#yr-silver) !important;stroke-width:1.5 !important;}
+.v6-portal .silver-glow{stroke:#D8E8F6 !important;stroke-width:5.5 !important;opacity:.20 !important;}
+.v6-portal .goldband{fill:url(#yr-gold) !important;stroke:#2A2009 !important;stroke-width:.5 !important;}
+.v6-portal .gold-hi{stroke:#FFF8E2 !important;stroke-width:.9 !important;opacity:.75 !important;}
+.v6-portal .gold-lo{stroke:#241B07 !important;stroke-width:1.1 !important;opacity:.85 !important;}
+.v6-portal .pearl{fill:url(#yr-silver) !important;stroke:none !important;}
+.v6-portal .fret{stroke:url(#yr-gold) !important;stroke-width:1.05 !important;}
+.v6-portal .draw{stroke:url(#yr-gold) !important;stroke-width:.95 !important;opacity:.9 !important;}
+.v6-portal .ruyi{stroke:url(#yr-gold) !important;stroke-width:1.05 !important;opacity:.92 !important;}
+.v6-portal .ruyi.in{stroke-width:.8 !important;opacity:.7 !important;}
+.v6-portal .hook{stroke:url(#yr-gold) !important;stroke-width:1.05 !important;opacity:.92 !important;}
+</style>
+<!--STONE-V16-START-->
+<style id="skin-v16">
+/* ====================================================================
+   STONE v16 · 角花改细线、去四分之一圆、角间连线改细线
+   ==================================================================== */
+/* 角花笔画：细 */
+.v6-portal .c-silver{stroke:url(#yr-silver) !important;stroke-width:1.1 !important;fill:none !important}
+.v6-portal .c-gold{stroke:url(#yr-gold) !important;stroke-width:1 !important;fill:none !important}
+.v6-portal .c-curl{stroke:url(#yr-gold) !important;stroke-width:.9 !important;fill:none !important;opacity:.9}
+.v6-portal .c-curl.thin{stroke-width:.7 !important;opacity:.65}
+.v6-portal .c-hook{stroke:url(#yr-gold) !important;stroke-width:.9 !important;fill:none !important}
+.v6-portal .c-pearl{fill:url(#yr-silver) !important;stroke:none !important}
+
+/* ---------- 触发器：不再是四分之一圆，改成"角花 + 居中三横"的透明热区 ---------- */
+.v6-portal .orb{
+  position:fixed !important;top:0;left:0;width:96px;height:96px;z-index:80;
+  background:transparent !important;border:0 !important;border-radius:0 !important;
+  overflow:visible !important;box-shadow:none !important;padding:0;margin:0;cursor:pointer;
+}
+.v6-portal .orb::after{display:none !important;}
+.v6-portal .orb::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle at 40% 40%, rgba(14,18,17,.92), rgba(14,18,17,0) 62%);
+  opacity:0;transition:opacity .32s linear;
+}
+.v6-portal .orb:hover::before{opacity:1}
+.v6-portal .orb-face{
+  position:absolute;left:40%;top:40%;transform:translate(-50%,-50%);
+  display:grid;gap:7px;padding:0 !important;background:none !important;border-radius:0 !important;
+}
+.v6-portal .orb-face i{
+  display:block;width:26px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,#F6E7B8,#C8A961) !important;
+  transition:transform .34s cubic-bezier(.22,.61,.36,1), opacity .25s linear;
+}
+html.v12-nav-open .v6-portal .orb-face i:nth-child(1){transform:translateY(9px) rotate(45deg)}
+html.v12-nav-open .v6-portal .orb-face i:nth-child(2){opacity:0}
+html.v12-nav-open .v6-portal .orb-face i:nth-child(3){transform:translateY(-9px) rotate(-45deg)}
+.v6-portal .orb-orn{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.v6-portal .orb-orn .c-silver,
+.v6-portal .orb-orn .c-gold{
+  stroke-dasharray:1;stroke-dashoffset:1;
+  animation:orbDraw 1.3s cubic-bezier(.22,.61,.36,1) both;
+}
+.v6-portal .orb-orn .c-gold{animation-delay:.25s}
+.v6-portal .orb-orn .c-curl,
+.v6-portal .orb-orn .c-hook,
+.v6-portal .orb-orn .c-pearl{opacity:0;animation:orbFade .6s ease both;animation-delay:.9s}
+.v6-portal .orb:hover .orb-orn{filter:brightness(1.2)}
+
+/* ---------- 框架：角间连线（细、简约） ---------- */
+.v6-portal .frame{position:fixed;inset:0;z-index:60;pointer-events:none}
+.v6-portal .frame-line{position:absolute;display:block}
+.v6-portal .frame-line.top{top:6px;left:120px;right:120px;height:1px;
+  background:linear-gradient(90deg,rgba(200,169,97,0),rgba(200,169,97,.75) 6%,rgba(236,214,150,.95) 50%,rgba(200,169,97,.75) 94%,rgba(200,169,97,0))}
+.v6-portal .frame-line.top2{top:10px;left:150px;right:150px;height:1px;
+  background:linear-gradient(90deg,rgba(200,169,97,0),rgba(200,169,97,.30) 14%,rgba(200,169,97,.30) 86%,rgba(200,169,97,0))}
+.v6-portal .frame-line.bottom{bottom:6px;left:120px;right:120px;height:1px;
+  background:linear-gradient(90deg,rgba(200,169,97,0),rgba(200,169,97,.75) 6%,rgba(236,214,150,.95) 50%,rgba(200,169,97,.75) 94%,rgba(200,169,97,0))}
+.v6-portal .frame-line.bottom2{bottom:10px;left:150px;right:150px;height:1px;
+  background:linear-gradient(90deg,rgba(200,169,97,0),rgba(200,169,97,.30) 14%,rgba(200,169,97,.30) 86%,rgba(200,169,97,0))}
+.v6-portal .frame-line.left{left:6px;top:120px;bottom:120px;width:1px;
+  background:linear-gradient(180deg,rgba(200,169,97,0),rgba(200,169,97,.75) 6%,rgba(236,214,150,.95) 50%,rgba(200,169,97,.75) 94%,rgba(200,169,97,0))}
+.v6-portal .frame-line.left2{left:10px;top:150px;bottom:150px;width:1px;
+  background:linear-gradient(180deg,rgba(200,169,97,0),rgba(200,169,97,.30) 14%,rgba(200,169,97,.30) 86%,rgba(200,169,97,0))}
+.v6-portal .frame-line.right{right:6px;top:120px;bottom:120px;width:1px;
+  background:linear-gradient(180deg,rgba(200,169,97,0),rgba(200,169,97,.75) 6%,rgba(236,214,150,.95) 50%,rgba(200,169,97,.75) 94%,rgba(200,169,97,0))}
+.v6-portal .frame-line.right2{right:10px;top:150px;bottom:150px;width:1px;
+  background:linear-gradient(180deg,rgba(200,169,97,0),rgba(200,169,97,.30) 14%,rgba(200,169,97,.30) 86%,rgba(200,169,97,0))}
+.v6-portal .frame-corner{position:absolute;width:120px;height:120px;display:block}
+.v6-portal .frame-corner.tr{top:0;right:0;transform:scaleX(-1)}
+.v6-portal .frame-corner.bl{bottom:0;left:0;transform:scaleY(-1)}
+.v6-portal .frame-corner.br{bottom:0;right:0;transform:scale(-1,-1)}
+
+.v6-portal .page{padding:0 48px 120px}
+.v6-portal .hero{padding-top:140px}
+@media (max-width:860px){
+  .v6-portal .orb{width:78px;height:78px}
+  .v6-portal .frame-line.top{left:76px;right:76px}
+  .v6-portal .frame-line.top2{left:96px;right:96px}
+  .v6-portal .frame-line.bottom{left:76px;right:76px}
+  .v6-portal .frame-line.bottom2{left:96px;right:96px}
+  .v6-portal .frame-line.left{top:76px;bottom:76px}
+  .v6-portal .frame-line.left2{top:96px;bottom:96px}
+  .v6-portal .frame-line.right{top:76px;bottom:76px}
+  .v6-portal .frame-line.right2{top:96px;bottom:96px}
+  .v6-portal .frame-corner{width:76px;height:76px}
+  .v6-portal .page{padding:0 24px 120px}
+  .v6-portal .hero{padding-top:112px}
+}
+@media (prefers-reduced-motion: reduce){
+  .v6-portal .orb-orn .c-silver,
+  .v6-portal .orb-orn .c-gold{animation:none !important;stroke-dashoffset:0 !important}
+  .v6-portal .orb-orn .c-curl,
+  .v6-portal .orb-orn .c-hook,
+  .v6-portal .orb-orn .c-pearl{animation:none !important;opacity:1 !important}
+}
+
+</style>
+<!--STONE-V16-END-->
+<!--STONE-V30P-START-->
+<style id="skin-v30p">
+/* ====================================================================
+   STONE v30（主站）· 左上角触发器不再被通用 button 样式污染
+   根因：.orb 是 <button>，通用石材皮肤给 button 上了背景 / 投影 / 扫光。
+        v16 的 .v6-portal .orb 特异性是 (0,2,0)，输给 button:hover 的 (0,2,2)；
+        ::before 更是被 button:hover::before 的 (0,2,3) 压掉。
+        折叠态看不出来（页面本身很黑，黑块与背景融为一体），
+        展开后爆发层是较亮的青绿，于是触发器位置出现硬边黑方块，
+        扫光还溢出到爆发层上变成一道斜向亮带（orb 被设成 overflow:visible）。
+   修法：把触发器四种状态全部显式压平，扫光彻底关掉。
+   ==================================================================== */
+html[data-skin="stone"] .v6-portal .orb,
+html[data-skin="stone"] .v6-portal .orb:hover,
+html[data-skin="stone"] .v6-portal .orb:focus,
+html[data-skin="stone"] .v6-portal .orb:focus-visible,
+html[data-skin="stone"] .v6-portal .orb:active{
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:none !important;
+  backdrop-filter:none !important;
+  -webkit-backdrop-filter:none !important;
+  outline:none !important;
+}
+/* ::before 只做"悬浮暗底"，不要通用扫光 */
+html[data-skin="stone"] .v6-portal .orb::before{
+  content:'' !important;
+  display:block !important;
+  position:absolute !important;
+  inset:0 !important;
+  left:0 !important;top:0 !important;right:0 !important;bottom:0 !important;
+  width:auto !important;height:auto !important;
+  transform:none !important;
+  animation:none !important;
+  will-change:auto !important;
+  pointer-events:none !important;
+  background:radial-gradient(circle at 40% 40%, rgba(14,18,17,.92), rgba(14,18,17,0) 62%) !important;
+  opacity:0 !important;
+  transition:opacity .32s linear !important;
+}
+html[data-skin="stone"] .v6-portal .orb:hover::before{ opacity:1 !important; }
+
+/* 展开态：触发器就是角花 + 叉，不要暗底也不要放大 */
+html.v12-nav-open .v6-portal .orb,
+html.v12-nav-open .v6-portal .orb:hover{
+  transform:none !important;
+}
+html.v12-nav-open .v6-portal .orb::before,
+html.v12-nav-open .v6-portal .orb:hover::before{
+  opacity:0 !important;
+}
+
+/* 右上角关闭按钮：同样关掉会溢出圆形的扫光 */
+html[data-skin="stone"] .v6-portal .burst-close::before{
+  display:none !important;content:none !important;
+}
+</style>
+<!--STONE-V30P-END-->
+<!--STONE-V30A-START-->
+<style id="skin-v30a">
+/* ====================================================================
+   STONE v30（主站）· 极繁过场与加载动画
+   主题元素：细线角花 / 联珠 / 拉丝鎏金 / 靛石绿
+   ==================================================================== */
+
+/* ---------- 1. 入场幕 ---------- */
+.v30-veil{position:fixed;inset:0;z-index:300;overflow:hidden;pointer-events:none;
+  background:
+    radial-gradient(120% 90% at 8% -12%, rgba(74,112,100,.34), transparent 58%),
+    radial-gradient(80% 60% at 94% 2%, rgba(190,158,88,.14), transparent 60%),
+    linear-gradient(180deg,#0E1E1A 0%,#091613 46%,#050C0A 100%);
+  clip-path:inset(0 0 0 0);
+  transition:clip-path 1.05s cubic-bezier(.7,0,.2,1), opacity .45s ease .85s;}
+.v30-veil.is-open{clip-path:inset(50% 0 50% 0);opacity:0}
+.v30-vc{position:absolute;width:168px;height:168px;opacity:0;animation:v30fade .8s ease .1s both}
+.v30-vc.tl{top:0;left:0}
+.v30-vc.tr{top:0;right:0;transform:scaleX(-1)}
+.v30-vc.bl{bottom:0;left:0;transform:scaleY(-1)}
+.v30-vc.br{bottom:0;right:0;transform:scale(-1,-1)}
+.v30-vc .c-silver,.v30-vc .c-gold{stroke-dasharray:1;stroke-dashoffset:1;animation:v30draw 1.15s cubic-bezier(.22,.61,.36,1) both}
+.v30-vc .c-silver{animation-delay:.2s}
+.v30-vc .c-gold{animation-delay:.46s}
+.v30-vc .c-curl,.v30-vc .c-hook,.v30-vc .c-pearl{opacity:0;animation:v30fade .6s ease .95s both}
+.v30-vtitle{position:absolute;left:0;right:0;top:50%;margin-top:-74px;text-align:center;
+  font-family:var(--font-cn-kai);font-size:clamp(40px,6.2vw,78px);letter-spacing:.34em;
+  color:#F0E2BC;text-indent:.34em;
+  text-shadow:0 0 26px rgba(234,216,168,.38),0 2px 0 rgba(0,0,0,.6)}
+.v30-vtitle span{display:inline-block;opacity:0;transform:translateY(28px) scale(.92);
+  animation:v30rise .82s cubic-bezier(.22,.61,.36,1) both}
+.v30-vtitle span:nth-child(1){animation-delay:.30s}
+.v30-vtitle span:nth-child(2){animation-delay:.42s}
+.v30-vtitle span:nth-child(3){animation-delay:.54s}
+.v30-vtitle span:nth-child(4){animation-delay:.66s}
+.v30-vsub{position:absolute;left:0;right:0;top:50%;margin-top:34px;text-align:center;
+  font-size:12px;letter-spacing:.52em;text-indent:.52em;color:#8EA49C;
+  opacity:0;animation:v30fade .8s ease .86s both}
+.v30-vline{position:absolute;left:50%;top:50%;width:min(560px,62vw);height:1px;
+  margin:18px 0 0 calc(min(560px,62vw) / -2);
+  background:linear-gradient(90deg,transparent,rgba(236,214,150,.95) 18%,#FFF6DC 50%,rgba(236,214,150,.95) 82%,transparent);
+  transform:scaleX(0);animation:v30line 1.05s cubic-bezier(.22,.61,.36,1) .6s both}
+.v30-vpearls{position:absolute;left:50%;top:50%;width:min(560px,62vw);
+  margin:14px 0 0 calc(min(560px,62vw) / -2);display:flex;justify-content:space-between}
+.v30-vpearls i{width:5px;height:5px;border-radius:50%;
+  background:radial-gradient(circle,#FFF6DC,#CFA54C);box-shadow:0 0 9px rgba(234,216,168,.75);
+  opacity:0;animation:v30fade .5s ease both}
+.v30-vpearls i:nth-child(1){animation-delay:.85s}
+.v30-vpearls i:nth-child(2){animation-delay:.95s}
+.v30-vpearls i:nth-child(3){animation-delay:1.05s}
+.v30-vpearls i:nth-child(4){animation-delay:1.15s}
+.v30-vpearls i:nth-child(5){animation-delay:1.25s}
+.v30-vpearls i:nth-child(6){animation-delay:1.35s}
+.v30-vpearls i:nth-child(7){animation-delay:1.45s}
+@keyframes v30draw{to{stroke-dashoffset:0}}
+@keyframes v30fade{to{opacity:1}}
+@keyframes v30rise{to{opacity:1;transform:none}}
+@keyframes v30line{to{transform:scaleX(1)}}
+
+/* ---------- 2. 状态加载器：联珠环 + 菱形芯 ---------- */
+.v30-loader{display:inline-block;position:relative;width:18px;height:18px;vertical-align:-4px;margin-right:9px}
+.v30-loader::before{content:'';position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 0deg,transparent 0 58%,rgba(236,214,150,.85) 76%,#FFF6DC 90%,transparent 100%);
+  -webkit-mask:radial-gradient(circle,transparent 0 5.4px,#000 5.9px);
+          mask:radial-gradient(circle,transparent 0 5.4px,#000 5.9px);
+  animation:v30spin 1.05s linear infinite}
+.v30-loader::after{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;
+  border:1px solid rgba(236,214,150,.92);transform:rotate(45deg);
+  animation:v30core 1.05s ease-in-out infinite}
+@keyframes v30spin{to{transform:rotate(360deg)}}
+@keyframes v30core{0%,100%{transform:rotate(45deg) scale(.66);opacity:.55}50%{transform:rotate(45deg) scale(1.12);opacity:1}}
+.v30-roll{display:inline-block;animation:v30roll .72s cubic-bezier(.22,.61,.36,1) both}
+@keyframes v30roll{from{opacity:0;transform:translateY(11px);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+
+/* ---------- 3. 区块标题金线 ---------- */
+.v30-sec-rule{display:block;height:1px;margin:12px 0 0;transform-origin:0 50%;transform:scaleX(0);
+  background:linear-gradient(90deg,rgba(236,214,150,.95),rgba(200,169,97,.42) 58%,transparent);
+  transition:transform 1.1s cubic-bezier(.22,.61,.36,1)}
+.sec.v30-sec-in .v30-sec-rule{transform:scaleX(1)}
+
+/* ---------- 4. 爆发层：金线边框 ---------- */
+.v6-portal .burst-frame{position:absolute;inset:20px;border-radius:16px;pointer-events:none;
+  padding:1px;border:1px solid transparent;
+  background:
+    linear-gradient(180deg,rgba(200,169,97,0),rgba(236,214,150,.5) 14%,rgba(255,246,220,.9) 50%,rgba(236,214,150,.5) 86%,rgba(200,169,97,0)) border-box,
+    linear-gradient(90deg,rgba(200,169,97,0),rgba(236,214,150,.5) 14%,rgba(255,246,220,.9) 50%,rgba(236,214,150,.5) 86%,rgba(200,169,97,0)) border-box;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  opacity:0;clip-path:inset(50% 0 50% 0)}
+html.v12-nav-open .v6-portal .burst-frame{animation:v30frame 1.15s cubic-bezier(.22,.61,.36,1) .52s both}
+@keyframes v30frame{from{opacity:0;clip-path:inset(50% 0 50% 0)}to{opacity:1;clip-path:inset(0)}}
+
+@media (prefers-reduced-motion: reduce){
+  .v30-veil,.v30-vc,.v30-vtitle span,.v30-vsub,.v30-vline,.v30-vpearls i,
+  .v30-loader::before,.v30-loader::after,.v30-roll,.sec.v30-sec-in .v30-sec-rule,
+  html.v12-nav-open .v6-portal .burst-frame{animation:none !important;transition:none !important}
+  .v30-vc,.v30-vtitle span,.v30-vsub,.v30-vpearls i{opacity:1 !important;transform:none !important}
+  .v30-vc .c-silver,.v30-vc .c-gold{stroke-dashoffset:0 !important}
+  .v30-vline{transform:scaleX(1) !important}
+  .v30-sec-rule{transform:scaleX(1) !important}
+  .v6-portal .burst-frame{opacity:1 !important;clip-path:inset(0) !important}
+}
+</style>
+<!--STONE-V30A-END-->
+<style id="skin-v37">/* v37 · 卷草角花：宽度连续链 + 统一径向渐变场 + 根→梢生长 */.v37g{stroke-dashoffset:1;animation:v37grow var(--t,1s) cubic-bezier(.35,.1,.25,1) calc(var(--d,0s) + var(--v37-off,0s)) both}@keyframes v37grow{to{stroke-dashoffset:0}}.v37p{opacity:0;transform-box:fill-box;transform-origin:center;animation:v37pop .5s ease calc(var(--d,0s) + var(--v37-off,0s)) both}@keyframes v37pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}@media (prefers-reduced-motion: reduce){.v37g,.v37p{animation:none !important;stroke-dashoffset:0 !important;opacity:1 !important;transform:none !important}}</style><style id="skin-v37b">/* v37b · 触发器重设计：四角统一 120px 卷草角花；角花占满角心后三横无处安放，故改为"四角角花 + 角内空白处的三横"，不再叠四分之一圆 */.v6-portal .frame-corner.tl{top:0 !important;left:0 !important;transform:none !important}.v6-portal .orb{width:120px !important;height:120px !important}.v6-portal .orb-orn{display:none !important}.v6-portal .orb::before{background:radial-gradient(circle at 43.3% 41.7%, rgba(14,18,17,.92), rgba(14,18,17,0) 62%) !important}.v6-portal .orb-face{left:43.3% !important;top:41.7% !important}@media (max-width:860px){.v6-portal .orb{width:76px !important;height:76px !important}.v6-portal .orb-face i{width:20px !important}}</style><style id="skin-v37c">
+/* v37c · 入场幕四角随断点缩放：原先固定 168px，手机上每个角占 43% 宽、
+   上下两条茎几乎顶到中间，读成"横带"而非"四角镶边"。页面角花本身是响应式的（移动端 76px），
+   幕布也跟上：桌面 168px → 移动 96px。 */
+@media (max-width:1100px){ .v30-vc{width:132px;height:132px} }
+@media (max-width:860px){ .v30-vc{width:96px;height:96px} }
+@media (max-width:420px){ .v30-vc{width:84px;height:84px} }
+</style>
+<style id="skin-v38">/* v38 · 边框改极细银线 + 银线自身闪光 + 一点金芒；角花放大到 160px 并刻花纹 */.v6-portal .frame-line.top,.v6-portal .frame-line.bottom{height:1px;background:linear-gradient(90deg,rgba(214,222,229,0),rgba(214,222,229,.30) 8%,rgba(236,242,247,.44) 50%,rgba(214,222,229,.30) 92%,rgba(214,222,229,0)) !important}.v6-portal .frame-line.left,.v6-portal .frame-line.right{width:1px;background:linear-gradient(180deg,rgba(214,222,229,0),rgba(214,222,229,.30) 8%,rgba(236,242,247,.44) 50%,rgba(214,222,229,.30) 92%,rgba(214,222,229,0)) !important}.v6-portal .frame-line.top2,.v6-portal .frame-line.bottom2{height:1px;background:linear-gradient(90deg,rgba(214,222,229,0),rgba(214,222,229,.14) 16%,rgba(214,222,229,.14) 84%,rgba(214,222,229,0)) !important}.v6-portal .frame-line.left2,.v6-portal .frame-line.right2{width:1px;background:linear-gradient(180deg,rgba(214,222,229,0),rgba(214,222,229,.14) 16%,rgba(214,222,229,.14) 84%,rgba(214,222,229,0)) !important}.v6-portal .frame-line.top::after,.v6-portal .frame-line.bottom::after{content:'';position:absolute;left:0;right:0;top:-4px;height:9px;pointer-events:none;background:radial-gradient(circle at 50% 50%,#FFF6DC 0 1.1px,rgba(255,246,220,.42) 1.5px 2.3px,transparent 3px),linear-gradient(90deg,transparent 0,rgba(244,248,251,0) 36%,rgba(248,251,253,.92) 50%,rgba(244,248,251,0) 64%,transparent 100%);--bw:min(240px,50%);background-size:var(--bw) 100%,var(--bw) 100%;background-repeat:no-repeat;-webkit-mask:linear-gradient(180deg,transparent 0,rgba(0,0,0,.30) 34%,#000 50%,rgba(0,0,0,.30) 66%,transparent 100%);mask:linear-gradient(180deg,transparent 0,rgba(0,0,0,.30) 34%,#000 50%,rgba(0,0,0,.30) 66%,transparent 100%);animation:v38runX 8s linear infinite}.v6-portal .frame-line.left::after,.v6-portal .frame-line.right::after{content:'';position:absolute;top:0;bottom:0;left:-4px;width:9px;pointer-events:none;background:radial-gradient(circle at 50% 50%,#FFF6DC 0 1.1px,rgba(255,246,220,.42) 1.5px 2.3px,transparent 3px),linear-gradient(180deg,transparent 0,rgba(244,248,251,0) 36%,rgba(248,251,253,.92) 50%,rgba(244,248,251,0) 64%,transparent 100%);--bh:min(240px,40%);background-size:100% var(--bh),100% var(--bh);background-repeat:no-repeat;-webkit-mask:linear-gradient(90deg,transparent 0,rgba(0,0,0,.30) 34%,#000 50%,rgba(0,0,0,.30) 66%,transparent 100%);mask:linear-gradient(90deg,transparent 0,rgba(0,0,0,.30) 34%,#000 50%,rgba(0,0,0,.30) 66%,transparent 100%);animation:v38runY 9s linear infinite}.v6-portal .frame-line.bottom::after{animation-delay:-2.6s}.v6-portal .frame-line.left::after{animation-delay:-4.1s}.v6-portal .frame-line.right::after{animation-delay:-6.3s}@keyframes v38runX{from{background-position:calc(var(--bw) * -1) 0,calc(var(--bw) * -1) 0}to{background-position:100% 0,100% 0}}@keyframes v38runY{from{background-position:0 calc(var(--bh) * -1),0 calc(var(--bh) * -1)}to{background-position:0 100%,0 100%}}.v6-portal .frame-corner{width:160px !important;height:160px !important}.v6-portal .frame-corner.tl{top:0 !important;left:0 !important}.v6-portal .orb{width:160px !important;height:160px !important}.v6-portal .orb-face{left:43.3% !important;top:41.7% !important}.v6-portal .orb-face i{width:34px !important}.v6-portal .orb::before{background:radial-gradient(circle at 43.3% 41.7%,rgba(14,18,17,.92),rgba(14,18,17,0) 62%) !important}.v6-portal .frame-line.top,.v6-portal .frame-line.bottom{left:160px !important;right:160px !important}.v6-portal .frame-line.left,.v6-portal .frame-line.right{top:160px !important;bottom:160px !important}.v6-portal .frame-line.top2,.v6-portal .frame-line.bottom2{left:200px !important;right:200px !important}.v6-portal .frame-line.left2,.v6-portal .frame-line.right2{top:200px !important;bottom:200px !important}.v6-portal .page{padding:0 56px 190px !important}.v6-portal .hero{padding-top:196px !important}.v30-vc{width:160px !important;height:160px !important}@media (max-width:1100px){.v6-portal .frame-corner,.v6-portal .orb,.v30-vc{width:128px !important;height:128px !important}.v6-portal .frame-line.top,.v6-portal .frame-line.bottom{left:128px !important;right:128px !important}.v6-portal .frame-line.left,.v6-portal .frame-line.right{top:128px !important;bottom:128px !important}.v6-portal .frame-line.top2,.v6-portal .frame-line.bottom2{left:164px !important;right:164px !important}.v6-portal .frame-line.left2,.v6-portal .frame-line.right2{top:164px !important;bottom:164px !important}.v6-portal .hero{padding-top:164px !important}}@media (max-width:860px){.v6-portal .frame-corner,.v6-portal .orb,.v30-vc{width:104px !important;height:104px !important}.v6-portal .frame-line.top,.v6-portal .frame-line.bottom{left:104px !important;right:104px !important}.v6-portal .frame-line.left,.v6-portal .frame-line.right{top:104px !important;bottom:104px !important}.v6-portal .frame-line.top2,.v6-portal .frame-line.bottom2{left:132px !important;right:132px !important}.v6-portal .frame-line.left2,.v6-portal .frame-line.right2{top:132px !important;bottom:132px !important}.v6-portal .orb-face i{width:24px !important}.v6-portal .hero{padding-top:136px !important}.v6-portal .page{padding:0 24px 150px !important}}@media (max-width:420px){.v6-portal .frame-corner,.v6-portal .orb,.v30-vc{width:88px !important;height:88px !important}.v6-portal .frame-line.top,.v6-portal .frame-line.bottom{left:88px !important;right:88px !important}.v6-portal .frame-line.left,.v6-portal .frame-line.right{top:88px !important;bottom:88px !important}.v6-portal .frame-line.top2,.v6-portal .frame-line.bottom2{left:112px !important;right:112px !important}.v6-portal .frame-line.left2,.v6-portal .frame-line.right2{top:112px !important;bottom:112px !important}.v6-portal .orb-face i{width:20px !important}}@media (prefers-reduced-motion: reduce){.v6-portal .frame-line::after{animation:none !important;background-position:100% 0,100% 0 !important}}</style></head>
+<body class="v6-portal" style="--v37-off:1.9s">
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs><radialGradient id="yr-gold-u" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="210"><stop offset="0" stop-color="#FFF6DC"/><stop offset=".22" stop-color="#F1D48C"/><stop offset=".48" stop-color="#CFA54C"/><stop offset=".74" stop-color="#8E6A22"/><stop offset="1" stop-color="#3A2A0B"/></radialGradient><linearGradient id="yr-silver-u" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="120" y2="120"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".35" stop-color="#E4ECF2"/><stop offset=".7" stop-color="#AEBAC4"/><stop offset="1" stop-color="#F4F8FB"/></linearGradient><mask id="v37m-core" maskUnits="userSpaceOnUse" x="-6" y="-6" width="132" height="132"><path class="v37g" style="--d:0.1s;--t:0.9s" d="M41.66,14 L40.87,12.84 L39.93,11.79 L38.85,10.89 L37.66,10.15 L36.37,9.59 L35.02,9.21 L33.63,9.02 L32.22,9.03 L30.83,9.24 L29.49,9.64 L28.21,10.22 L27.03,10.98 L25.96,11.9 L25.03,12.95 L23.54,12.37 L21.97,12.05 L20.36,12.02 L18.78,12.28 L17.26,12.81 L15.87,13.61 L14.64,14.64 L13.61,15.87 L12.81,17.26 L12.28,18.78 L12.02,20.36 L12.05,21.97 L12.37,23.54 L12.95,25.03 L11.9,25.96 L10.98,27.03 L10.22,28.21 L9.64,29.49 L9.24,30.83 L9.03,32.22 L9.02,33.63 L9.21,35.02 L9.59,36.37 L10.15,37.66 L10.89,38.85 L11.79,39.93 L12.84,40.87 L14,41.66" pathLength="1" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="1" stroke-dashoffset="1"/></mask><mask id="v37m-inn" maskUnits="userSpaceOnUse" x="-6" y="-6" width="132" height="132"><path class="v37g" style="--d:0.85s;--t:0.65s" d="M33.86,18.65 L33.23,17.77 L32.44,17.03 L31.52,16.46 L30.51,16.08 L29.45,15.91 L28.36,15.95 L27.31,16.2 L26.33,16.65 L25.45,17.28 L24.72,18.08 L23.55,17.66 L22.33,17.55 L21.11,17.75 L19.97,18.24 L19,19 L18.24,19.97 L17.75,21.11 L17.55,22.33 L17.66,23.55 L18.08,24.72 L17.28,25.45 L16.65,26.33 L16.2,27.31 L15.95,28.36 L15.91,29.45 L16.08,30.51 L16.46,31.52 L17.03,32.44 L17.77,33.23 L18.65,33.86" pathLength="1" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="1" stroke-dashoffset="1"/></mask><mask id="v37m-stem" maskUnits="userSpaceOnUse" x="-6" y="-6" width="132" height="132"><path class="v37g" style="--d:1s;--t:1.4s" d="M41.66,14 L43.64,13.22 L45.62,12.5 L47.61,11.88 L49.59,11.4 L51.57,11.1 L53.55,11 L55.53,11.1 L57.51,11.4 L59.5,11.88 L61.48,12.5 L63.46,13.22 L65.44,14 L67.42,14.78 L69.4,15.5 L71.39,16.12 L73.37,16.6 L75.35,16.9 L77.33,17 L79.31,16.9 L81.29,16.6 L83.28,16.12 L85.26,15.5 L87.24,14.78 L89.22,14 L91.2,13.22 L93.18,12.5 L95.17,11.88 L97.15,11.4 L99.13,11.1 L101.11,11 L103.09,11.1 L105.07,11.4 L107.06,11.88 L109.04,12.5 L111.02,13.22 L113,14" pathLength="1" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="1" stroke-dashoffset="1"/></mask><mask id="v37m-lobe" maskUnits="userSpaceOnUse" x="-6" y="-6" width="132" height="132"><path class="v37g" style="--d:0.73s;--t:0.7s" d="M30.69,21.7 L30.26,20.06 L30.48,18.42 L31.29,17.04 L32.53,16.09 L34,15.71 L35.46,15.9 L36.7,16.63 L37.55,17.74 L37.89,19.05 L37.72,20.36 L37.07,21.47 L36.07,22.23 L34.9,22.54 L33.73,22.38 L32.74,21.8 L32.06,20.91 L31.78,19.86 L31.93,18.81 L32.45,17.92 L33.24,17.32" pathLength="1" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="1" stroke-dashoffset="1"/></mask><mask id="v37m-frv" maskUnits="userSpaceOnUse" x="-6" y="-6" width="132" height="132"><path class="v37g" style="--d:0.55s;--t:0.9s" d="M4.5,4.5 L4.5,60 L4.5,120" pathLength="1" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="1" stroke-dashoffset="1"/></mask><mask id="v37m-frh" maskUnits="userSpaceOnUse" x="-6" y="-6" width="132" height="132"><path class="v37g" style="--d:0.55s;--t:0.9s" d="M4.5,4.5 L60,4.5 L120,4.5" pathLength="1" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="1" stroke-dashoffset="1"/></mask><mask id="v37m-b1" maskUnits="userSpaceOnUse" x="-6" y="-6" width="132" height="132"><path class="v37g" style="--d:1.48s;--t:0.9s" d="M66,14.22 L68.01,16.79 L69.22,19.74 L69.58,22.85 L69.09,25.87 L67.83,28.58 L65.92,30.8 L63.54,32.38 L60.87,33.24 L58.13,33.34 L55.52,32.7 L53.24,31.41 L51.43,29.59 L50.2,27.39 L49.64,25 L49.74,22.59 L50.48,20.36 L51.76,18.45 L53.48,16.99 L55.49,16.07 L57.62,15.74 L59.72,15.99 L61.62,16.79 L63.21,18.05 L64.37,19.65 L65.03,21.47 L65.17,23.36 L64.81,25.18 L63.98,26.79 L62.77,28.09 L61.28,28.99 L59.65,29.45 L57.98,29.45 L56.42,29 L55.06,28.16 L54.01,27.01 L53.32,25.65 L53.04,24.19 L53.16,22.74 L53.65,21.4 L54.48,20.27 L55.56,19.43 L56.79,18.92 L58.09,18.77 L59.36,18.97 L60.5,19.5 L61.43,20.3 L62.09,21.3 L62.45,22.42" pathLength="1" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="1" stroke-dashoffset="1"/></mask><mask id="v37m-b2" maskUnits="userSpaceOnUse" x="-6" y="-6" width="132" height="132"><path class="v37g" style="--d:1.85s;--t:0.9s" d="M85,15.59 L87.41,16.07 L89.57,17.15 L91.35,18.71 L92.63,20.64 L93.35,22.78 L93.49,25 L93.06,27.13 L92.11,29.04 L90.73,30.6 L89.03,31.74 L87.13,32.37 L85.17,32.5 L83.29,32.12 L81.61,31.28 L80.22,30.06 L79.23,28.56 L78.66,26.88 L78.55,25.15 L78.89,23.49 L79.63,22 L80.7,20.78 L82.03,19.9 L83.51,19.4 L85.04,19.31 L86.51,19.6 L87.82,20.26 L88.9,21.21 L89.68,22.38 L90.12,23.69 L90.2,25.03 L89.94,26.33 L89.36,27.49 L88.52,28.44 L87.49,29.13 L86.33,29.52 L85.14,29.59 L84,29.36 L82.97,28.85 L82.13,28.11 L81.53,27.2 L81.18,26.18 L81.12,25.13 L81.32,24.12 L81.77,23.21 L82.42,22.47 L83.23,21.93 L84.13,21.63 L85.06,21.57" pathLength="1" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="1" stroke-dashoffset="1"/></mask><mask id="v37m-b3" maskUnits="userSpaceOnUse" x="-6" y="-6" width="132" height="132"><path class="v37g" style="--d:2.26s;--t:0.9s" d="M106,11.6 L107.04,12.55 L107.82,13.69 L108.3,14.95 L108.47,16.28 L108.32,17.58 L107.89,18.79 L107.19,19.86 L106.29,20.71 L105.22,21.32 L104.06,21.66 L102.88,21.72 L101.73,21.5 L100.69,21.03 L99.79,20.34 L99.1,19.47 L98.63,18.49 L98.41,17.44 L98.45,16.38 L98.72,15.38 L99.21,14.49 L99.88,13.74 L100.7,13.19 L101.61,12.84 L102.55,12.72 L103.48,12.82 L104.35,13.14 L105.11,13.63 L105.72,14.28 L106.16,15.04 L106.4,15.87 L106.44,16.72 L106.29,17.54 L105.95,18.29 L105.46,18.93 L104.84,19.42 L104.13,19.76 L103.38,19.91 L102.63,19.89 L101.91,19.7 L101.27,19.35 L100.74,18.86 L100.34,18.28 L100.09,17.63 L100.01,16.95 L100.08,16.29 L100.3,15.67 L100.66,15.12 L101.12,14.68" pathLength="1" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="1" stroke-dashoffset="1"/></mask><path id="v37p-core" fill="url(#yr-gold-u)" d="M42.2,13.64L41.41,12.42L40.42,11.29L39.28,10.3L38.01,9.48L36.64,8.85L35.18,8.41L33.68,8.19L32.16,8.17L30.64,8.37L29.16,8.78L27.76,9.4L26.45,10.21L25.27,11.2L24.84,11.96L23.83,11.38L22.08,11L20.29,10.95L18.51,11.22L16.8,11.8L15.22,12.67L13.82,13.82L12.67,15.22L11.8,16.8L11.22,18.51L10.95,20.29L11,22.08L11.38,23.83L11.96,24.84L11.2,25.27L10.21,26.45L9.4,27.76L8.78,29.16L8.37,30.64L8.17,32.16L8.19,33.68L8.41,35.18L8.85,36.64L9.48,38.01L10.3,39.28L11.29,40.42L12.42,41.41L13.64,42.2L14.36,41.12L13.25,40.34L12.3,39.44L11.49,38.43L10.82,37.31L10.32,36.11L10,34.86L9.85,33.57L9.89,32.29L10.1,31.02L10.49,29.81L11.05,28.66L11.75,27.6L12.6,26.65L13.95,25.23L13.36,23.25L13.1,21.85L13.1,20.44L13.34,19.05L13.83,17.73L14.54,16.52L15.45,15.45L16.52,14.54L17.73,13.83L19.05,13.34L20.44,13.1L21.85,13.1L23.25,13.36L25.23,13.95L26.65,12.6L27.6,11.75L28.66,11.05L29.81,10.49L31.02,10.1L32.29,9.89L33.57,9.85L34.86,10L36.11,10.32L37.31,10.82L38.43,11.49L39.44,12.3L40.34,13.25L41.12,14.36Z"/><path id="v37p-inn" fill="url(#yr-gold-u)" d="M34.07,18.5L33.44,17.59L32.63,16.79L31.67,16.16L30.61,15.73L29.47,15.52L28.31,15.54L27.17,15.78L26.09,16.24L25.13,16.91L24.62,17.57L23.67,17.13L22.31,16.99L20.94,17.19L19.66,17.72L18.56,18.56L17.72,19.66L17.19,20.94L16.99,22.31L17.13,23.67L17.57,24.62L16.91,25.13L16.24,26.09L15.78,27.17L15.54,28.31L15.52,29.47L15.73,30.61L16.16,31.67L16.79,32.63L17.59,33.44L18.5,34.07L18.8,33.66L17.96,33.02L17.28,32.26L16.76,31.38L16.43,30.42L16.3,29.42L16.36,28.42L16.62,27.46L17.05,26.57L17.65,25.78L18.58,24.82L18.19,23.44L18.12,22.35L18.31,21.27L18.77,20.29L19.44,19.44L20.29,18.77L21.27,18.31L22.35,18.12L23.44,18.19L24.82,18.58L25.78,17.65L26.57,17.05L27.46,16.62L28.42,16.36L29.42,16.3L30.42,16.43L31.38,16.76L32.26,17.28L33.02,17.96L33.66,18.8Z"/><path id="v37p-stem" fill="url(#yr-gold-u)" d="M41.9,14.61L43.87,13.82L45.82,13.09L47.77,12.47L49.7,11.99L51.63,11.69L53.55,11.58L55.47,11.66L57.41,11.94L59.35,12.4L61.31,13L63.27,13.71L65.25,14.48L67.24,15.24L69.25,15.96L71.26,16.58L73.28,17.06L75.3,17.35L77.33,17.45L79.36,17.33L81.38,17.02L83.39,16.53L85.39,15.89L87.38,15.15L89.36,14.36L91.34,13.58L93.3,12.85L95.26,12.23L97.21,11.75L99.16,11.44L101.11,11.33L103.06,11.42L105.01,11.71L106.97,12.17L108.94,12.78L110.92,13.49L112.9,14.26L113.1,13.74L111.12,12.96L109.13,12.22L107.14,11.59L105.13,11.1L103.12,10.78L101.11,10.67L99.09,10.76L97.08,11.06L95.07,11.53L93.06,12.15L91.07,12.87L89.08,13.64L87.1,14.4L85.13,15.11L83.16,15.72L81.21,16.18L79.27,16.46L77.33,16.55L75.39,16.44L73.46,16.14L71.51,15.66L69.56,15.04L67.6,14.31L65.63,13.52L63.64,12.74L61.65,12L59.64,11.36L57.62,10.86L55.59,10.54L53.55,10.42L51.51,10.52L49.47,10.81L47.44,11.29L45.42,11.91L43.42,12.63L41.42,13.39Z"/><path id="v37p-lobe" fill="url(#yr-gold-u)" d="M31.15,21.58L30.71,20.03L30.89,18.56L31.6,17.31L32.71,16.45L34.02,16.08L35.35,16.25L36.48,16.89L37.25,17.88L37.58,19.07L37.44,20.27L36.86,21.29L35.96,21.99L34.88,22.29L33.8,22.16L32.88,21.63L32.24,20.82L31.97,19.85L32.09,18.87L32.56,18.03L33.33,17.43L33.16,17.21L32.33,17.82L31.77,18.76L31.6,19.87L31.88,21L32.59,21.96L33.65,22.6L34.92,22.78L36.19,22.46L37.28,21.66L38,20.46L38.2,19.03L37.84,17.6L36.93,16.37L35.58,15.56L33.98,15.33L32.36,15.74L30.98,16.76L30.07,18.28L29.81,20.09L30.23,21.82Z"/><path id="v37p-b1" fill="url(#yr-gold-u)" d="M65.6,14.53L67.63,17.02L68.82,19.85L69.18,22.84L68.72,25.75L67.52,28.38L65.69,30.53L63.39,32.07L60.81,32.91L58.16,33.01L55.64,32.41L53.42,31.17L51.66,29.41L50.47,27.29L49.92,24.97L50.01,22.64L50.71,20.47L51.95,18.62L53.62,17.2L55.56,16.3L57.62,15.98L59.66,16.22L61.51,16.98L63.05,18.2L64.18,19.75L64.83,21.52L64.97,23.35L64.62,25.11L63.82,26.68L62.65,27.95L61.21,28.83L59.62,29.28L58.01,29.28L56.48,28.85L55.16,28.04L54.13,26.93L53.46,25.61L53.18,24.18L53.29,22.76L53.77,21.46L54.57,20.36L55.62,19.53L56.82,19.03L58.09,18.88L59.33,19.08L60.44,19.59L61.35,20.37L62.01,21.34L62.36,22.45L62.54,22.39L62.18,21.26L61.5,20.23L60.55,19.41L59.39,18.87L58.1,18.66L56.76,18.8L55.49,19.32L54.39,20.18L53.54,21.33L53.02,22.71L52.9,24.2L53.18,25.7L53.89,27.1L54.96,28.28L56.35,29.15L57.96,29.61L59.67,29.62L61.36,29.16L62.88,28.23L64.13,26.9L64.99,25.24L65.37,23.37L65.23,21.43L64.55,19.55L63.37,17.9L61.74,16.6L59.78,15.77L57.62,15.5L55.42,15.83L53.35,16.77L51.57,18.27L50.24,20.24L49.47,22.55L49.36,25.03L49.93,27.5L51.19,29.77L53.05,31.66L55.41,33L58.1,33.66L60.93,33.57L63.69,32.69L66.16,31.07L68.15,28.78L69.46,25.98L69.98,22.86L69.63,19.64L68.4,16.57L66.4,13.91Z"/><path id="v37p-b2" fill="url(#yr-gold-u)" d="M84.92,15.99L87.3,16.42L89.38,17.43L91.1,18.93L92.34,20.78L93.05,22.84L93.19,24.98L92.78,27.04L91.88,28.88L90.55,30.4L88.91,31.5L87.08,32.12L85.19,32.25L83.37,31.89L81.74,31.08L80.4,29.91L79.43,28.46L78.88,26.84L78.77,25.17L79.09,23.56L79.8,22.12L80.83,20.93L82.12,20.07L83.55,19.59L85.03,19.49L86.45,19.77L87.72,20.4L88.77,21.32L89.53,22.45L89.96,23.72L90.05,25.02L89.8,26.28L89.24,27.41L88.43,28.33L87.43,29.01L86.31,29.39L85.15,29.46L84.04,29.24L83.04,28.75L82.22,28.03L81.63,27.15L81.29,26.16L81.23,25.14L81.42,24.15L81.86,23.27L82.49,22.54L83.28,22.02L84.15,21.72L85.07,21.66L85.06,21.48L84.11,21.54L83.19,21.84L82.36,22.39L81.68,23.15L81.22,24.08L81.01,25.12L81.07,26.2L81.42,27.25L82.04,28.19L82.9,28.96L83.96,29.49L85.14,29.73L86.36,29.65L87.55,29.26L88.62,28.55L89.49,27.57L90.09,26.38L90.36,25.04L90.28,23.66L89.83,22.31L89.03,21.09L87.92,20.11L86.56,19.43L85.05,19.12L83.48,19.22L81.95,19.73L80.57,20.63L79.46,21.89L78.69,23.42L78.34,25.14L78.45,26.92L79.02,28.66L80.05,30.21L81.47,31.48L83.21,32.35L85.16,32.75L87.18,32.63L89.14,31.97L90.91,30.81L92.34,29.2L93.33,27.23L93.78,25.02L93.65,22.73L92.91,20.5L91.59,18.49L89.77,16.86L87.53,15.73L85.08,15.18Z"/><path id="v37p-b3" fill="url(#yr-gold-u)" d="M105.79,11.83L106.83,12.73L107.58,13.81L108.05,15.02L108.22,16.28L108.09,17.53L107.68,18.69L107.02,19.71L106.16,20.53L105.14,21.12L104.03,21.45L102.89,21.51L101.79,21.31L100.79,20.86L99.93,20.2L99.26,19.37L98.81,18.43L98.59,17.42L98.62,16.41L98.88,15.45L99.34,14.58L99.99,13.87L100.77,13.33L101.64,13L102.55,12.88L103.45,12.97L104.29,13.27L105.02,13.74L105.61,14.37L106.03,15.1L106.27,15.89L106.31,16.71L106.16,17.5L105.84,18.22L105.37,18.84L104.77,19.32L104.1,19.64L103.37,19.8L102.64,19.78L101.95,19.59L101.33,19.26L100.82,18.79L100.43,18.23L100.19,17.61L100.11,16.95L100.18,16.31L100.39,15.71L100.73,15.18L101.19,14.75L101.06,14.62L100.59,15.06L100.22,15.62L99.99,16.27L99.91,16.96L100,17.66L100.25,18.33L100.66,18.93L101.21,19.44L101.87,19.8L102.61,20L103.39,20.03L104.17,19.87L104.9,19.53L105.55,19.01L106.06,18.35L106.41,17.58L106.58,16.73L106.54,15.85L106.29,14.99L105.84,14.2L105.21,13.52L104.42,13L103.52,12.68L102.55,12.57L101.57,12.69L100.62,13.05L99.77,13.62L99.07,14.39L98.56,15.32L98.27,16.36L98.24,17.45L98.46,18.55L98.94,19.57L99.66,20.47L100.59,21.2L101.67,21.69L102.87,21.92L104.1,21.86L105.31,21.52L106.42,20.89L107.37,20L108.1,18.9L108.56,17.63L108.71,16.27L108.54,14.89L108.05,13.56L107.25,12.36L106.21,11.38Z"/><path id="v37p-frv" fill="url(#yr-silver-u)" d="M3.75,4.5L4.01,60L4.22,120L4.78,120L4.99,60L5.25,4.5Z"/><path id="v37p-frh" fill="url(#yr-silver-u)" d="M4.5,5.25L60,4.99L120,4.78L120,4.22L60,4.01L4.5,3.75Z"/><g id="v37p-pearls"><circle class="v37p" style="--d:1.63s" cx="49" cy="8.33" r="0.85" fill="url(#yr-silver-u)"/><circle class="v37p" style="--d:1.69s" cx="57.5" cy="8.2" r="0.85" fill="url(#yr-silver-u)"/><circle class="v37p" style="--d:1.75s" cx="66" cy="11.02" r="0.85" fill="url(#yr-silver-u)"/><circle class="v37p" style="--d:1.81s" cx="74.5" cy="13.59" r="0.85" fill="url(#yr-silver-u)"/><circle class="v37p" style="--d:1.87s" cx="83" cy="13" r="0.85" fill="url(#yr-silver-u)"/><circle class="v37p" style="--d:1.93s" cx="91.5" cy="9.91" r="0.85" fill="url(#yr-silver-u)"/><circle class="v37p" style="--d:1.99s" cx="100" cy="7.83" r="0.85" fill="url(#yr-silver-u)"/><circle class="v37p" style="--d:2.05s" cx="108" cy="8.96" r="0.85" fill="url(#yr-silver-u)"/></g><g id="v37-corner"><use href="#v37p-core" mask="url(#v37m-core)"/><use href="#v37p-inn" mask="url(#v37m-inn)"/><circle class="v37p" style="--d:0s" cx="21" cy="21" r="1.9" fill="url(#yr-silver-u)"/><use href="#v37p-stem" mask="url(#v37m-stem)"/><use href="#v37p-stem" mask="url(#v37m-stem)" transform="matrix(0,1,1,0,0,0)"/><use href="#v37p-pearls"/><use href="#v37p-pearls" transform="matrix(0,1,1,0,0,0)"/><use href="#v37p-lobe" mask="url(#v37m-lobe)"/><use href="#v37p-lobe" mask="url(#v37m-lobe)" transform="matrix(0,1,1,0,0,0)"/><use href="#v37p-b1" mask="url(#v37m-b1)"/><use href="#v37p-b1" mask="url(#v37m-b1)" transform="matrix(0,1,1,0,0,0)"/><use href="#v37p-b2" mask="url(#v37m-b2)"/><use href="#v37p-b2" mask="url(#v37m-b2)" transform="matrix(0,1,1,0,0,0)"/><use href="#v37p-b3" mask="url(#v37m-b3)"/><use href="#v37p-b3" mask="url(#v37m-b3)" transform="matrix(0,1,1,0,0,0)"/><use href="#v37p-frv" mask="url(#v37m-frv)"/><use href="#v37p-frh" mask="url(#v37m-frh)"/></g><g id="v37-corner-static"><use href="#v37p-core"/><use href="#v37p-inn"/><circle class="v37p" style="--d:0s" cx="21" cy="21" r="1.9" fill="url(#yr-silver-u)"/><use href="#v37p-stem"/><use href="#v37p-stem" transform="matrix(0,1,1,0,0,0)"/><use href="#v37p-pearls"/><use href="#v37p-pearls" transform="matrix(0,1,1,0,0,0)"/><use href="#v37p-lobe"/><use href="#v37p-lobe" transform="matrix(0,1,1,0,0,0)"/><use href="#v37p-b1"/><use href="#v37p-b1" transform="matrix(0,1,1,0,0,0)"/><use href="#v37p-b2"/><use href="#v37p-b2" transform="matrix(0,1,1,0,0,0)"/><use href="#v37p-b3"/><use href="#v37p-b3" transform="matrix(0,1,1,0,0,0)"/><use href="#v37p-frv"/><use href="#v37p-frh"/></g></defs></svg>
+<div class="v30-veil" id="v30veil" aria-hidden="true">
+  <svg class="v30-vc tl" viewBox="0 0 120 120" focusable="false"><use href="#v37-corner-static"/></svg>
+  <svg class="v30-vc tr" viewBox="0 0 120 120" focusable="false"><use href="#v37-corner-static"/></svg>
+  <svg class="v30-vc bl" viewBox="0 0 120 120" focusable="false"><use href="#v37-corner-static"/></svg>
+  <svg class="v30-vc br" viewBox="0 0 120 120" focusable="false"><use href="#v37-corner-static"/></svg>
+  <div class="v30-vtitle"><span>云</span><span>染</span><span>千</span><span>纹</span></div>
+  <div class="v30-vline"></div>
+  <div class="v30-vpearls"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="v30-vsub">产品与服务</div>
+</div>
+
+<div class="v6-aurora" aria-hidden="true"></div>
+<svg class="yr-defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="yr-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF6DC"/>
+      <stop offset=".22" stop-color="#F1D48C"/>
+      <stop offset=".48" stop-color="#CFA54C"/>
+      <stop offset=".74" stop-color="#8E6A22"/>
+      <stop offset="1" stop-color="#3A2A0B"/>
+    </linearGradient>
+    <linearGradient id="yr-silver" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset=".35" stop-color="#E4ECF2"/>
+      <stop offset=".7" stop-color="#AEBAC4"/>
+      <stop offset="1" stop-color="#F4F8FB"/>
+    </linearGradient>
+    <linearGradient id="yr-black" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0A0D0C"/>
+      <stop offset=".5" stop-color="#141A18"/>
+      <stop offset="1" stop-color="#070A09"/>
+    </linearGradient>
+    <linearGradient id="yr-gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#FFFFFF" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    
+  <pattern id="yr-band" width="28" height="14" patternUnits="userSpaceOnUse">
+    <rect width="28" height="14" fill="url(#yr-black)"/>
+    <rect y="5.2" width="28" height="3.6" fill="url(#yr-gloss)" opacity=".55"/>
+    <path class="silver-glow" d="M0,1.2 H28"/>
+    <path class="silver" d="M0,1.2 H28"/>
+    <path class="silver-glow" d="M0,12.8 H28"/>
+    <path class="silver" d="M0,12.8 H28"/>
+    <path class="fret" transform="translate(14,7) rotate(0)" d="M-4.25,4.25 L-4.25,-4.25 L4.25,-4.25 L4.25,4.25 L-1.42,4.25 L-1.42,-1.42 L1.42,-1.42 L1.42,1.42 L0.00,1.42"/>
+    <circle class="pearl" cx="4" cy="7" r="1.5"/>
+    <circle class="pearl" cx="24" cy="7" r="1.5"/>
+  </pattern>
+  <pattern id="yr-band-v" width="14" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(90)">
+    <rect width="28" height="14" fill="url(#yr-black)"/>
+    <rect y="5.2" width="28" height="3.6" fill="url(#yr-gloss)" opacity=".55"/>
+    <path class="silver-glow" d="M0,1.2 H28"/>
+    <path class="silver" d="M0,1.2 H28"/>
+    <path class="silver-glow" d="M0,12.8 H28"/>
+    <path class="silver" d="M0,12.8 H28"/>
+    <path class="fret" transform="translate(14,7) rotate(0)" d="M-4.25,4.25 L-4.25,-4.25 L4.25,-4.25 L4.25,4.25 L-1.42,4.25 L-1.42,-1.42 L1.42,-1.42 L1.42,1.42 L0.00,1.42"/>
+    <circle class="pearl" cx="4" cy="7" r="1.5"/>
+    <circle class="pearl" cx="24" cy="7" r="1.5"/>
+  </pattern>
+
+    
+  <symbol id="yr-corner" viewBox="0 0 120 120">
+    <!-- 银边（发光）：先画一层宽而淡的光晕，再画锐利银线 -->
+    <path class="silver-glow" d="M117.00,0.00 A117.00,117.00 0 0 1 0.00,117.00"/>
+    <path class="silver" d="M117.00,0.00 A117.00,117.00 0 0 1 0.00,117.00"/>
+    <!-- 金镯：实心金属带 + 高光 + 暗边 -->
+    <path class="goldband" d="M110.00,0.00 A110.00,110.00 0 0 1 0.00,110.00 L0.00,92.00 A92.00,92.00 0 0 0 92.00,0.00 Z"/>
+    <path class="gold-hi" d="M108.00,0.00 A108.00,108.00 0 0 1 0.00,108.00"/>
+    <path class="gold-lo" d="M94.00,0.00 A94.00,94.00 0 0 1 0.00,94.00"/>
+    <!-- 联珠（带内） -->
+    <g class="pearls">
+      <circle class="pearl" cx="100.14" cy="13.18" r="2.10" style="animation-delay:0.60s"/>
+      <circle class="pearl" cx="97.56" cy="26.14" r="2.10" style="animation-delay:0.65s"/>
+      <circle class="pearl" cx="93.31" cy="38.65" r="2.10" style="animation-delay:0.70s"/>
+      <circle class="pearl" cx="87.47" cy="50.50" r="2.10" style="animation-delay:0.75s"/>
+      <circle class="pearl" cx="80.13" cy="61.48" r="2.10" style="animation-delay:0.80s"/>
+      <circle class="pearl" cx="71.42" cy="71.42" r="2.10" style="animation-delay:0.85s"/>
+      <circle class="pearl" cx="61.48" cy="80.13" r="2.10" style="animation-delay:0.90s"/>
+      <circle class="pearl" cx="50.50" cy="87.47" r="2.10" style="animation-delay:0.95s"/>
+      <circle class="pearl" cx="38.65" cy="93.31" r="2.10" style="animation-delay:1.00s"/>
+      <circle class="pearl" cx="26.14" cy="97.56" r="2.10" style="animation-delay:1.05s"/>
+      <circle class="pearl" cx="13.18" cy="100.14" r="2.10" style="animation-delay:1.10s"/>
+    </g>
+    <!-- 回纹（内沿） -->
+    <g class="frets">
+      <path class="fret" transform="translate(82.72,14.59) rotate(100.0)" d="M-3.75,3.75 L-3.75,-3.75 L3.75,-3.75 L3.75,3.75 L-1.25,3.75 L-1.25,-1.25 L1.25,-1.25 L1.25,1.25 L0.00,1.25" style="animation-delay:0.80s"/>
+      <path class="fret" transform="translate(78.93,28.73) rotate(110.0)" d="M-3.75,3.75 L-3.75,-3.75 L3.75,-3.75 L3.75,3.75 L-1.25,3.75 L-1.25,-1.25 L1.25,-1.25 L1.25,1.25 L0.00,1.25" style="animation-delay:0.85s"/>
+      <path class="fret" transform="translate(72.75,42.00) rotate(120.0)" d="M-3.75,3.75 L-3.75,-3.75 L3.75,-3.75 L3.75,3.75 L-1.25,3.75 L-1.25,-1.25 L1.25,-1.25 L1.25,1.25 L0.00,1.25" style="animation-delay:0.90s"/>
+      <path class="fret" transform="translate(64.35,53.99) rotate(130.0)" d="M-3.75,3.75 L-3.75,-3.75 L3.75,-3.75 L3.75,3.75 L-1.25,3.75 L-1.25,-1.25 L1.25,-1.25 L1.25,1.25 L0.00,1.25" style="animation-delay:0.95s"/>
+      <path class="fret" transform="translate(53.99,64.35) rotate(140.0)" d="M-3.75,3.75 L-3.75,-3.75 L3.75,-3.75 L3.75,3.75 L-1.25,3.75 L-1.25,-1.25 L1.25,-1.25 L1.25,1.25 L0.00,1.25" style="animation-delay:1.00s"/>
+      <path class="fret" transform="translate(42.00,72.75) rotate(150.0)" d="M-3.75,3.75 L-3.75,-3.75 L3.75,-3.75 L3.75,3.75 L-1.25,3.75 L-1.25,-1.25 L1.25,-1.25 L1.25,1.25 L0.00,1.25" style="animation-delay:1.05s"/>
+      <path class="fret" transform="translate(28.73,78.93) rotate(160.0)" d="M-3.75,3.75 L-3.75,-3.75 L3.75,-3.75 L3.75,3.75 L-1.25,3.75 L-1.25,-1.25 L1.25,-1.25 L1.25,1.25 L0.00,1.25" style="animation-delay:1.10s"/>
+      <path class="fret" transform="translate(14.59,82.72) rotate(170.0)" d="M-3.75,3.75 L-3.75,-3.75 L3.75,-3.75 L3.75,3.75 L-1.25,3.75 L-1.25,-1.25 L1.25,-1.25 L1.25,1.25 L0.00,1.25" style="animation-delay:1.15s"/>
+    </g>
+    <!-- 卷草纹 -->
+    <path class="draw d2" pathLength="1" d="M78.34,8.23 L76.94,10.13 L75.06,11.89 L73.15,13.56 L71.63,15.23 L70.79,16.99 L70.73,18.95 L71.34,21.13 L72.28,23.49 L73.15,25.90 L73.54,28.23 L73.17,30.31 L71.96,32.04 L70.04,33.41 L67.72,34.50 L65.38,35.50 L63.42,36.61 L62.07,38.04 L61.41,39.88 L61.31,42.14 L61.49,44.67 L61.56,47.24 L61.22,49.57 L60.22,51.44 L58.54,52.71 L56.29,53.42 L53.74,53.74 L51.21,53.97 L49.00,54.42 L47.28,55.36 L46.08,56.91 L45.29,59.03 L44.67,61.49 L43.95,63.95 L42.90,66.06 L41.38,67.53 L39.39,68.22 L37.03,68.20 L34.50,67.72 L32.03,67.15 L29.78,66.90 L27.86,67.26 L26.24,68.36 L24.84,70.13 L23.49,72.28 L22.04,74.40 L20.39,76.09 L18.49,77.01 L16.38,77.05 L14.14,76.30 L11.89,75.06 L9.71,73.76 L7.65,72.83"/>
+    <!-- 回纹节奏内沿虚线 -->
+    <path class="draw d3" pathLength="1" d="M70.00,0.00 A70.00,70.00 0 0 1 0.00,70.00"/>
+    <!-- 如意云头 -->
+    <path class="ruyi" d="M24,42 C14,42 9,34 12,26 C7,21 10,12 19,12 C22,5 34,5 37,12 C46,12 49,21 44,26 C46,34 41,42 31,42 Z"/>
+    <path class="ruyi in" d="M21,29 C21,24 24,21 29,21"/>
+    <!-- 花牙子（弧线两端内卷） -->
+    <path class="hook" d="M110,4 C110,11 103,15 98,10 C103,18 113,16 115,8"/>
+    <path class="hook" d="M4,110 C11,110 15,103 10,98 C18,103 16,113 8,115"/>
+  </symbol>
+
+  </defs>
+</svg>
+<div class="frame" aria-hidden="true">
+  <svg class="frame-corner tl" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><use href="#v37-corner"/></svg>
+  <span class="frame-line top"></span>
+  <span class="frame-line top2"></span>
+  <span class="frame-line bottom"></span>
+  <span class="frame-line bottom2"></span>
+  <span class="frame-line left"></span>
+  <span class="frame-line left2"></span>
+  <span class="frame-line right"></span>
+  <span class="frame-line right2"></span>
+  <svg class="frame-corner tr" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><use href="#v37-corner"/></svg>
+  <svg class="frame-corner bl" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><use href="#v37-corner"/></svg>
+  <svg class="frame-corner br" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><use href="#v37-corner"/></svg>
+</div>
+
+<button class="orb" id="orb" type="button" aria-label="打开导航" aria-expanded="false" aria-controls="burst">
+  <span class="orb-face"><i></i><i></i><i></i></span>
+</button>
+<span class="burst-ring" aria-hidden="true"></span>
+<div class="burst" id="burst" role="dialog" aria-modal="true" aria-label="站点导航" aria-hidden="true">
+  <div class="burst-frame" aria-hidden="true"></div>
+  <button class="burst-close" id="burstClose" type="button" aria-label="关闭导航">×</button>
+  <nav class="burst-nav">
+    <a class="burst-item" href="#home" data-sec="home"><span class="idx">01</span><span class="t">首页</span><span class="s">产品与服务总览</span></a>
+    <a class="burst-item" href="#yunran" data-sec="yunran"><span class="idx">02</span><span class="t">云染项目</span><span class="s">白族扎染非遗数字化</span></a>
+    <a class="burst-item" href="#server" data-sec="server"><span class="idx">03</span><span class="t">服务器简介</span><span class="s">配置 · 能力 · 运行状态</span></a>
+    <a class="burst-item" href="#team" data-sec="team"><span class="idx">04</span><span class="t">开发团队</span><span class="s">设计与开发</span></a>
+    <a class="burst-item" href="#log" data-sec="log"><span class="idx">05</span><span class="t">更新日志</span><span class="s">版本与变更时间线</span></a>
+    <a class="burst-item" href="#contact" data-sec="contact"><span class="idx">06</span><span class="t">联系与合作</span><span class="s">待填</span></a>
+  </nav>
+</div>
+
+<main class="page" id="page">
+  <section class="sec hero" id="home">
+    <div class="eyebrow">云染千纹 · 产品与服务</div>
+    <h1>一套令牌，撑起产品门面与运维后台</h1>
+    <p class="lede">这里介绍我们的产品、服务器与团队。当前为结构与版式定稿，正文以占位呈现，稍后替换为正式文案。</p>
+    <div class="btns">
+      <a class="btn" href="#yunran">了解云染项目</a>
+      <a class="btn btn--ghost" href="#server">服务器简介</a>
+    </div>
+    <div class="statrow" id="statrow" style="margin-top:34px">
+      <div class="stat"><span>运行状态</span><b id="s-0">—</b></div>
+      <div class="stat"><span>磁盘占用</span><b id="s-1">—</b></div>
+      <div class="stat"><span>负载 l1</span><b id="s-2">—</b></div>
+      <div class="stat"><span>内存</span><b id="s-3">—</b></div>
+      <div class="stat"><span>构建</span><b id="s-4">—</b></div>
+    </div>
+    <p class="note" id="s-note"><i class="dot pulse"></i>正在读取 /status.json …</p>
+  </section>
+
+  <section class="sec" id="yunran">
+    <div class="sec-h"><h2>云染项目</h2><span>02 · 待你提供正式文案</span></div>
+    <div class="split">
+      <div class="card big">
+        <h3>云染千纹 <span class="todo">待填</span></h3>
+        <p>白族扎染非遗数字化展示与纹样共创平台。</p>
+        <div class="tags"><span class="tag">Next.js</span><span class="tag">知识库</span><span class="tag">纹样共创</span></div>
+      </div>
+      <div class="stack">
+        <div class="placeholder"><b>核心能力</b>占位：三条关键能力说明。</div>
+        <div class="placeholder"><b>访问入口</b>占位：主站 8443 / 备用 8081。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="server">
+    <div class="sec-h"><h2>服务器简介</h2><span>03 · 运行数据实时取自 /status.json</span></div>
+    <div class="grid3">
+      <div class="card"><h3>主机</h3><p class="mono" id="v-host">—</p><p class="muted">主机名</p></div>
+      <div class="card"><h3>内存</h3><p class="mono" id="v-res">—</p><p class="muted">已用 / 总量</p></div>
+      <div class="card"><h3>服务</h3><p class="mono" id="v-svc">—</p><p class="muted">在线服务数</p></div>
+    </div>
+    <div class="grid2" style="margin-top:14px">
+      <div class="placeholder"><b>域名与证书</b>证书自动续期、到期分级告警、域名解析托管。</div>
+      <div class="placeholder"><b>备份与恢复</b>每日热备、异地批次、恢复演练与灾备演练。</div>
+      <div class="placeholder"><b>监控与巡检</b>每 5 分钟巡检，异常告警外发与恢复通知。</div>
+      <div class="placeholder"><b>安全与审计</b>操作审计全量留痕，封禁语义与自助解封。</div>
+    </div>
+  </section>
+
+  <section class="sec" id="team">
+    <div class="sec-h"><h2>开发团队</h2><span>04 · 待你提供成员信息</span></div>
+    <div class="team-grid">
+      <div class="card"><h3>设计 <span class="todo">待填</span></h3><p>占位：设计负责人与职责。</p></div>
+      <div class="card"><h3>开发 <span class="todo">待填</span></h3><p>占位：开发负责人与职责。</p></div>
+      <div class="card"><h3>运维 <span class="todo">待填</span></h3><p>占位：运维负责人与职责。</p></div>
+    </div>
+  </section>
+
+  <section class="sec" id="log">
+    <div class="sec-h"><h2>更新日志</h2><span>05 · 可从审计流自动汇总</span></div>
+    <ol class="timeline">
+      <li><span class="t">12-03</span><span class="d">账号体系与入口收敛</span></li>
+      <li><span class="t">12-05</span><span class="d">密钥轮换与网关加固</span></li>
+      <li><span class="t">12-06</span><span class="d">开放 443 与主站上线</span></li>
+    </ol>
+  </section>
+
+  <section class="sec" id="contact">
+    <div class="sec-h"><h2>联系与合作</h2><span>06 · 待填</span></div>
+    <div class="placeholder wide"><b>联系方式 · 备案信息 · 合作意向</b>内容待补。</div>
+  </section>
+
+  <footer><span>云染千纹 · 产品与服务</span><span id="f-time">—</span><span>端口 8445 · 全站门禁</span></footer>
+</main>
+<script>
+function setText(id, v){
+  var el=document.getElementById(id);
+  if(el) el.textContent=(v===undefined||v===null||v==='')?'—':String(v);
+}
+function renderStatus(d){
+  var svc=(d&&d.services)?d.services:{};
+  var keys=Object.keys(svc);
+  var allOk=keys.length>0 && keys.every(function(k){ return svc[k]==='active'; });
+  setText('s-0', keys.length?(allOk?'正常 ('+keys.length+')':'异常'):'—');
+  setText('s-1', (d&&d.disk)?d.disk.usePercent:'—');
+  setText('s-2', (d&&d.load)?d.load.l1:'—');
+  setText('s-3', (d&&d.mem)?(Math.round(d.mem.usedMB)+'/'+d.mem.totalMB+'M'):'—');
+  setText('s-4', (d&&d.build)?d.build.latest:'—');
+  return {ok: allOk, services: keys.length};
+}
+(function(){
+  var f=document.getElementById('f-time');
+  if(f) f.textContent='构建 '+new Date().toISOString().slice(0,19).replace('T',' ');
+  var note=document.getElementById('s-note');
+  fetch('/status.json',{credentials:'same-origin'}).then(function(r){
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return r.json();
+  }).then(function(d){
+    renderStatus(d);
+    if(note) note.innerHTML='<i class=\'dot\'></i>状态快照 '+((d&&d.at)?d.at:'')+' · 主机 '+((d&&d.host)?d.host:'');
+  }).catch(function(e){
+    if(note) note.innerHTML='<i class=\'dot\' style=\'background:#B08A3C\'></i>状态接口未授权或不可用（'+e.message+'），该区块需要登录态才能读取。';
+  });
+})();
+</script>
+<!--STONE-V6-JS-START-->
+<script id="skin-v6-js-0">
+/* STONE v6 · 通用动效：滚动显现 + 数字滚动 + 极光层（无外部依赖，失败即静默） */
+(function(){
+  var root=document.documentElement;
+  function ready(fn){
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',fn); else fn();
+  }
+  function revealScan(){
+    var els=[].slice.call(document.querySelectorAll('.card, .stat > div, .v6-portal .stat, .placeholder'));
+    if(!els.length) return;
+    if(!('IntersectionObserver' in window)){
+      els.forEach(function(el){ el.classList.add('v6-in'); });
+      return;
+    }
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(!en.isIntersecting) return;
+        var el=en.target;
+        io.unobserve(el);
+        var delay=parseInt(el.getAttribute('data-v6-delay')||'0',10)||0;
+        setTimeout(function(){ el.classList.add('v6-in'); }, delay);
+      });
+    },{rootMargin:'0px 0px -6% 0px',threshold:.06});
+    els.forEach(function(el,i){
+      if(el.classList.contains('v6-in')) return;
+      el.classList.add('v6-reveal');
+      el.setAttribute('data-v6-delay', String(Math.min(i,8)*45));
+      io.observe(el);
+    });
+  }
+  window.v6RevealScan=revealScan;
+  ready(function(){
+    revealScan();
+    setTimeout(revealScan, 600);
+    setTimeout(revealScan, 1800);
+  });
+})();
+
+</script>
+<!--STONE-V6-JS-END-->
+<!--STONE-V7-JS-START-->
+<script id="skin-v7-js">
+/* STONE v9 · 卡片飘起（只抬高层级，不推挤周边）/ 输出窗口新内容提示 / 账号菜单点击关闭 */
+(function(){
+  var mq = function(q){ return !!(window.matchMedia && window.matchMedia(q).matches); };
+  var reduce = mq('(prefers-reduced-motion: reduce)');
+  var coarse = mq('(pointer: coarse)');
+  var cur = null;
+
+  function clear(){
+    if(cur){ cur.classList.remove('v6-lift'); cur = null; }
+  }
+  function lift(card){
+    if(card === cur) return;
+    clear();
+    cur = card;
+    card.classList.add('v6-lift');
+  }
+
+  if(!reduce && !coarse){
+    document.addEventListener('mouseover', function(e){
+      var t = (e.target && e.target.closest) ? e.target.closest('.card') : null;
+      if(t) lift(t);
+      else if(cur) clear();
+    });
+    document.addEventListener('mouseleave', clear, true);
+    window.addEventListener('blur', clear);
+  }
+
+  /* 输出窗口：内容真的变了、且距上次闪动超过 1.2 秒才闪 */
+  var dockEl = document.getElementById('dock');
+  if(dockEl && typeof window.dock === 'function' && !window.__v7_dock){
+    var od = window.dock, lastText = '', lastFlash = 0;
+    window.dock = function(){
+      var r = od.apply(this, arguments);
+      try{
+        var pre = dockEl.querySelector('pre');
+        var text = pre ? pre.textContent : '';
+        var now = Date.now();
+        if(text !== lastText && now - lastFlash > 1200){
+          lastText = text; lastFlash = now;
+          dockEl.classList.remove('v6-flash');
+          void dockEl.offsetWidth;
+          dockEl.classList.add('v6-flash');
+        }
+      }catch(e){}
+      return r;
+    };
+    window.__v7_dock = true;
+  }
+
+  /* 账号菜单：点外面或点菜单项时先播退场（按钮开关由 v8 接管） */
+  var menu = document.getElementById('userMenu'), ub = document.getElementById('userBtn');
+  if(menu && ub && !window.__v7_menu){
+    window.__v7_menu = true;
+    var hide = function(){
+      if(menu.classList.contains('hide')) return;
+      if(reduce){ menu.classList.add('hide'); return; }
+      menu.classList.add('menu-closing');
+      setTimeout(function(){
+        menu.classList.remove('menu-closing');
+        menu.classList.add('hide');
+      }, 230);
+    };
+    document.addEventListener('click', function(e){
+      if(e.target === ub || ub.contains(e.target)) return;
+      if(menu.contains(e.target)){
+        if(e.target.closest && e.target.closest('[data-act]')) hide();
+        return;
+      }
+      hide();
+    }, true);
+  }
+})();
+
+</script>
+<!--STONE-V7-JS-END-->
+<!--STONE-V12B-JS-START-->
+<script id="skin-v12b-js">
+/* STONE v12b · 主站导航：四分之一圆触发 → 全屏迸发 → 点选项跳转到分区 */
+(function(){
+  var root = document.documentElement;
+  var orb = document.getElementById('orb'), burst = document.getElementById('burst'), closeBtn = document.getElementById('burstClose');
+  if(!orb || !burst) return;
+  var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  function open(){
+    root.classList.add('v12-nav-open');
+    burst.setAttribute('aria-hidden', 'false');
+    orb.setAttribute('aria-expanded', 'true');
+  }
+  function shut(){
+    root.classList.remove('v12-nav-open');
+    burst.setAttribute('aria-hidden', 'true');
+    orb.setAttribute('aria-expanded', 'false');
+  }
+  function isOpen(){ return root.classList.contains('v12-nav-open'); }
+
+  orb.addEventListener('click', function(){ if(isOpen()) shut(); else open(); });
+  if(closeBtn) closeBtn.addEventListener('click', shut);
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && isOpen()){ shut(); try{ orb.focus(); }catch(err){} }
+  });
+  [].forEach.call(burst.querySelectorAll('.burst-item'), function(a){
+    a.addEventListener('click', function(e){
+      e.preventDefault();
+      var el = document.getElementById(a.getAttribute('data-sec'));
+      shut();
+      if(!el) return;
+      setTimeout(function(){
+        el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      }, reduce ? 0 : 430);
+    });
+  });
+
+  /* 服务器简介区块的补充数据 */
+  try{
+    fetch('/status.json', { credentials: 'same-origin' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+      if(!d) return;
+      var set = function(id, v){ var el = document.getElementById(id); if(el) el.textContent = v; };
+      set('v-host', d.host || '—');
+      set('v-res', d.mem ? (Math.round(d.mem.usedMB) + ' / ' + d.mem.totalMB + ' MB') : '—');
+      set('v-svc', d.services ? (Object.keys(d.services).length + ' 个在线') : '—');
+    }).catch(function(){});
+  }catch(e){}
+})();
+
+</script>
+<!--STONE-V12B-JS-END-->
+<script id="skin-v30a-js">
+/* STONE v30（主站）· 入场幕 / 状态加载器 / 区块金线 / 数字滚入 */
+(function(){
+  var mq = function(q){ return !!(window.matchMedia && window.matchMedia(q).matches); };
+  var reduce = mq("(prefers-reduced-motion: reduce)");
+
+  /* 1. 入场幕 */
+  var veil = document.getElementById("v30veil");
+  if (veil){
+    if (reduce){ veil.remove(); }
+    else {
+      var opened = false;
+      var open = function(){
+        if (opened) return;
+        opened = true;
+        veil.classList.add("is-open");
+        setTimeout(function(){ if (veil.parentNode) veil.parentNode.removeChild(veil); }, 1800);
+      };
+      setTimeout(open, 2000);
+      ["pointerdown","keydown"].forEach(function(ev){
+        window.addEventListener(ev, open, { once:true });
+      });
+    }
+  }
+
+  /* 2. 状态加载器 + 数字滚入 */
+  var note = document.getElementById("s-note");
+  if (note && !reduce){
+    var dot = note.querySelector(".dot");
+    if (dot){
+      var ld = document.createElement("span");
+      ld.className = "v30-loader";
+      ld.setAttribute("aria-hidden","true");
+      dot.parentNode.replaceChild(ld, dot);
+    }
+  }
+  function roll(){
+    if (reduce) return;
+    ["s-0","s-1","s-2","s-3","s-4"].forEach(function(id, i){
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove("v30-roll");
+      void el.offsetWidth;
+      el.style.animationDelay = (i * 70) + "ms";
+      el.classList.add("v30-roll");
+    });
+  }
+  var origRender = window.renderStatus;
+  if (typeof origRender === "function"){
+    window.renderStatus = function(d){
+      var r = origRender.apply(this, arguments);
+      roll();
+      return r;
+    };
+  }
+
+  /* 3. 区块标题金线 */
+  var secs = [].slice.call(document.querySelectorAll(".sec"));
+  secs.forEach(function(sec){
+    var h = sec.querySelector(".sec-h");
+    if (h && !h.querySelector(".v30-sec-rule")){
+      var r = document.createElement("span");
+      r.className = "v30-sec-rule";
+      h.appendChild(r);
+    }
+  });
+  if ("IntersectionObserver" in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (!en.isIntersecting) return;
+        io.unobserve(en.target);
+        en.target.classList.add("v30-sec-in");
+      });
+    }, { rootMargin:"0px 0px -12% 0px", threshold:.08 });
+    secs.forEach(function(s){ io.observe(s); });
+  } else {
+    secs.forEach(function(s){ s.classList.add("v30-sec-in"); });
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+node_modules/
+.next/
+dist/
+*.log
+.env
+.env.*
+credentials.json
+allowlist.json
+.DS_Store
+*.tsbuildinfo
