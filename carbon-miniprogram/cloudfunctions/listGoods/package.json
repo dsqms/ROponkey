@@ -1,0 +1,9 @@
+{
+  "name": "tanji-list-goods",
+  "version": "1.0.0",
+  "description": "碳迹云函数 · listGoods",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

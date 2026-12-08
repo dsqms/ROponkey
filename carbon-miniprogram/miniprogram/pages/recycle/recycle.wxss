@@ -1,0 +1,88 @@
+.card-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  margin-bottom: 8rpx;
+}
+
+/* 照片 */
+.photo-empty {
+  height: 260rpx;
+  border: 2rpx dashed #E3E0D6;
+  border-radius: 18rpx;
+  background: #FCFBF8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.photo-plus {
+  font-size: 56rpx;
+  color: var(--brand-line);
+  line-height: 1;
+  margin-bottom: 12rpx;
+}
+.photo-box {
+  position: relative;
+  height: 260rpx;
+  border-radius: 18rpx;
+  overflow: hidden;
+}
+.photo-img {
+  width: 100%;
+  height: 100%;
+}
+.photo-retake {
+  position: absolute;
+  right: 16rpx;
+  bottom: 16rpx;
+  background: rgba(31, 42, 36, .72);
+  color: #fff;
+  font-size: 22rpx;
+  padding: 8rpx 22rpx;
+  border-radius: 20rpx;
+}
+
+/* picker */
+.picker-val {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* 难度 */
+.diff-row {
+  display: flex;
+}
+.diff-btn {
+  flex: 1;
+  height: 84rpx;
+  line-height: 84rpx;
+  text-align: center;
+  font-size: 25rpx;
+  color: #5F6B64;
+  background: #FCFBF8;
+  border: 1rpx solid #E3E0D6;
+  border-radius: 16rpx;
+}
+.diff-btn + .diff-btn {
+  margin-left: 16rpx;
+}
+.diff-btn.on {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+  color: var(--brand-ink);
+  font-weight: 600;
+}
+
+/* 流程 */
+.flow-card .step {
+  font-size: 26rpx;
+  color: #5F6B64;
+  line-height: 2.1;
+}
+
+.status-col {
+  text-align: right;
+  flex-shrink: 0;
+  margin-left: 20rpx;
+}

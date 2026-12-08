@@ -1,0 +1,103 @@
+<view class="page">
+
+  <view class="card">
+    <view class="card-title">提交回收单</view>
+    <view class="sub" style="margin-bottom:28rpx">
+      拍照 → 选品类 → 填重量 → 送到回收点核验。以回收点实际称重为准计分。
+    </view>
+
+    <!-- 照片 -->
+    <view class="field">
+      <view class="field-label">1. 物品照片（防网图，需手持拍摄）</view>
+      <view wx:if="{{photo}}" class="photo-box" bindtap="previewPhoto">
+        <image src="{{photo}}" mode="aspectFill" class="photo-img" />
+        <view class="photo-retake">重拍</view>
+      </view>
+      <view wx:else class="photo-empty" bindtap="choosePhoto">
+        <text class="photo-plus">＋</text>
+        <text class="hint">{{uploading ? '上传中…' : '点击拍照或从相册选择'}}</text>
+      </view>
+    </view>
+
+    <!-- 品类 -->
+    <view class="field">
+      <view class="field-label">2. 品类</view>
+      <picker mode="selector" range="{{cats}}" range-key="name" value="{{catIndex}}" bindchange="onCatChange">
+        <view class="field-input picker-val">
+          <text>{{cats[catIndex].icon}} {{cats[catIndex].name}}</text>
+          <text class="hint">{{cats[catIndex].factor}} kgCO₂e/kg</text>
+        </view>
+      </picker>
+    </view>
+
+    <!-- 重量 -->
+    <view class="field">
+      <view class="field-label">3. 预估重量（kg）</view>
+      <input class="field-input" type="digit" value="{{kg}}" bindinput="onKgInput" placeholder="例如 3.5" />
+    </view>
+
+    <!-- 难度 -->
+    <view class="field">
+      <view class="field-label">4. 需要搬运到回收点吗</view>
+      <view class="diff-row">
+        <view class="diff-btn {{diff === 1 ? 'on' : ''}}" data-d="1" bindtap="onDiffTap">
+          就近投放 ×1.0
+        </view>
+        <view class="diff-btn {{diff === 1.3 ? 'on' : ''}}" data-d="1.3" bindtap="onDiffTap">
+          需跑一趟 ×1.3
+        </view>
+      </view>
+    </view>
+
+    <!-- 预估 -->
+    <view class="calc">
+      <view class="line">
+        <text>减排量</text>
+        <text>{{previewCo2}} kgCO₂e</text>
+      </view>
+      <view class="line">
+        <text>计算方式</text>
+        <text>{{previewCo2}} × 系数1 × 难度{{diff}} × 100</text>
+      </view>
+      <view class="line big">
+        <text>预计可得积分</text>
+        <text>{{previewPts}} 积分</text>
+      </view>
+    </view>
+
+    <button class="btn {{submitting || uploading ? 'disabled' : ''}}" bindtap="onSubmit">
+      {{submitting ? '提交中…' : '提交回收单'}}
+    </button>
+  </view>
+
+  <!-- 流程说明 -->
+  <view class="card flow-card">
+    <view class="card-title">回收流程</view>
+    <view class="step" wx:for="{{['① 提交回收单，生成 6 位单码', '② 把物品送到 3 号楼一层回收点', '③ 志愿者现场称重、核验品类', '④ 按实际重量计分并写入流水', '⑤ 积分到账，可在兑换页使用']}}" wx:key="index">
+      {{item}}
+    </view>
+  </view>
+
+  <!-- 我的回收单 -->
+  <view class="sec-title">我的回收单</view>
+  <view class="card">
+    <block wx:if="{{recycles.length > 0}}">
+      <view class="row" wx:for="{{recycles}}" wx:key="code">
+        <view class="row-main">
+          <view class="t1">{{item.catName}} · {{item.declaredKg}}kg</view>
+          <view class="t2">单码 {{item.code}} · {{item.time}}</view>
+        </view>
+        <view class="status-col">
+          <view class="tag {{item.status === 'done' ? 'tg-ok' : (item.status === 'pending_audit' ? 'tg-wait' : 'tg-info')}}">
+            {{item.statusText}}
+          </view>
+          <view wx:if="{{item.status === 'done'}}" class="val-in" style="font-size:26rpx;margin-top:6rpx">
+            +{{item.pts}}
+          </view>
+        </view>
+      </view>
+    </block>
+    <view wx:else class="empty">还没有回收单</view>
+  </view>
+
+</view>

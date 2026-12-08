@@ -1,0 +1,6 @@
+{
+  "envVersion": "2.0.0",
+  "env": {
+    "NODE_ENV": "production"
+  }
+}

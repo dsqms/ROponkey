@@ -1,0 +1,155 @@
+<view class="page">
+
+  <!-- ① 数据看板 · 沉浸式主卡（自状态栏一路铺下来，整页唯一的深色块 = 视觉焦点） -->
+  <view class="hero" style="padding-top:{{statusBarHeight}}px">
+    <view class="ring r1"></view>
+    <view class="ring r2"></view>
+
+    <!-- 自定义导航行：右侧留给胶囊按钮 -->
+    <view class="nav" style="height:{{navHeight}}px">
+      <text class="nav-title">碳迹</text>
+      <text class="nav-sub">校园碳积分</text>
+    </view>
+
+    <view class="hero-body">
+      <!-- 顶部身份栏  接口：user{nickname unread} -->
+      <view class="hero-top">
+        <view class="who" bindtap="goMine">
+          <view class="avatar">{{user.avatarText}}</view>
+          <text class="hello">{{user.greeting}}，{{user.nickname}}</text>
+        </view>
+        <view class="bell" bindtap="goMessage">
+          <text class="bell-icon">🔔</text>
+          <view wx:if="{{user.unread > 0}}" class="badge">{{user.unread}}</view>
+        </view>
+      </view>
+
+      <!-- 积分余额  接口：account{balance yuan} -->
+      <view class="balance-row" bindtap="goExchange">
+        <view class="balance-main">
+          <view class="eyebrow-light">我的碳积分</view>
+          <view class="balance">{{loading ? '—' : account.balanceText}}<text class="unit">分</text></view>
+        </view>
+        <view class="redeem-chip">≈ ¥{{account.yuan}} 可兑换 ›</view>
+      </view>
+
+      <!-- 三格副指标  接口：account{co2Total todayPts weekRank} -->
+      <view class="hero-stats">
+        <view class="hs">
+          <view class="v">{{account.co2Total}}<text class="u">kg</text></view>
+          <view class="k">累计减排</view>
+        </view>
+        <view class="hs">
+          <view class="v">{{account.todayPts > 0 ? '+' : ''}}{{account.todayPts}}</view>
+          <view class="k">今日新增</view>
+        </view>
+        <view class="hs">
+          <view class="v">{{account.weekRank > 0 ? '第 ' + account.weekRank + ' 名' : '未上榜'}}</view>
+          <view class="k">本周排名</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="container">
+
+    <view wx:if="{{isMock}}" class="mock-banner">
+      演示模式 · 数据仅保存在本机，不会上传
+    </view>
+
+    <!-- ② 快捷打卡  接口：actions[]{key name icon desc done url tab} -->
+    <view class="section">
+      <view class="sec-head">
+        <text class="sec-title">快捷打卡</text>
+        <text class="sec-more">今日 {{doneCount}}/{{actions.length}}</text>
+      </view>
+      <view class="actions">
+        <view
+          class="action a-{{item.key}}"
+          wx:for="{{actions}}"
+          wx:key="key"
+          data-url="{{item.url}}"
+          data-tab="{{item.tab}}"
+          data-name="{{item.name}}"
+          bindtap="onAction">
+          <view class="action-icon">{{item.icon}}</view>
+          <view wx:if="{{item.done}}" class="done-dot">✓</view>
+          <view class="action-name">{{item.name}}</view>
+          <view class="action-desc {{item.done ? 'is-done' : ''}}">{{item.done ? '今日已完成' : item.desc}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- ③ 步数同步 + ④ 绿色出行：左右双卡，一个进度环一个大数字，避免整页都是白盒子 -->
+    <view class="duo">
+      <view class="card half">
+        <view class="sec-title-sm">步数同步</view>
+        <view class="ring-wrap">
+          <view class="pring" style="background:conic-gradient(#16a34a {{steps.percent}}%, #EDEAE1 0)">
+            <view class="pring-in">
+              <view class="pring-num">{{steps.todayText}}</view>
+              <view class="pring-k">/ {{steps.goal}} 步</view>
+            </view>
+          </view>
+        </view>
+        <view class="sync-btn {{steps.synced ? 'synced' : ''}}" bindtap="syncSteps">
+          {{steps.synced ? '今日已同步' : (syncing ? '同步中…' : '同步微信步数')}}
+        </view>
+      </view>
+
+      <view class="card half travel">
+        <view class="sec-title-sm">绿色出行</view>
+        <view class="travel-km">{{travel.kmToday}}<text class="u">km</text></view>
+        <view class="travel-sub">今日骑行 {{travel.trips}} 次 · 减排 {{travel.co2Today}} kg</view>
+        <view class="travel-cta" bindtap="goTravel">记录出行 ›</view>
+      </view>
+    </view>
+
+    <!-- ⑤ 环保动态  接口：rank{period list[]} / feed[] -->
+    <view class="card feed-card">
+      <view class="feed-head">
+        <view class="seg">
+          <view class="seg-item {{rankTab === 'rank' ? 'on' : ''}}" data-tab="rank" bindtap="switchRankTab">排行榜</view>
+          <view class="seg-item {{rankTab === 'feed' ? 'on' : ''}}" data-tab="feed" bindtap="switchRankTab">我的动态</view>
+        </view>
+        <text class="sec-more" bindtap="goRank">{{rank.period}} · 查看全部 ›</text>
+      </view>
+
+      <block wx:if="{{rankTab === 'rank'}}">
+        <view class="rk" wx:for="{{rank.list}}" wx:key="rank">
+          <view class="rk-no n{{item.rank}}">{{item.rank}}</view>
+          <view class="rk-name">{{item.name}}</view>
+          <view class="rk-pts">{{item.pts}} 分</view>
+        </view>
+        <view wx:if="{{!rank.list.length}}" class="empty">本周还没有人上榜，去做第一个吧</view>
+      </block>
+
+      <block wx:else>
+        <view class="row" wx:for="{{feed}}" wx:key="index">
+          <view class="dot {{item.type === 'in' ? 'dot-in' : 'dot-out'}}"></view>
+          <view class="row-main">
+            <view class="t1">{{item.title}}</view>
+            <view class="t2">{{item.time}}</view>
+          </view>
+          <view class="row-val {{item.type === 'in' ? 'val-in' : 'val-out'}}">
+            {{item.type === 'in' ? '+' : '−'}}{{item.amount}}
+          </view>
+        </view>
+        <view wx:if="{{!feed.length}}" class="empty">还没有积分记录，先去打卡或提交一个回收单吧</view>
+      </block>
+
+      <!-- 兑换率健康度（运营视角指标，收成一条细线，不抢主体） -->
+      <view class="rate">
+        <text class="hint">本周兑换率 {{exchangeRate}}% · {{rateText}}（健康区间 60%～90%）</text>
+        <view class="rate-bar">
+          <view class="rate-fill" style="width:{{exchangeRate}}%;background:{{rateColor}}"></view>
+        </view>
+      </view>
+    </view>
+
+    <view class="footer-note" bindtap="goMine">
+      积分流水 · 兑换码 · 回收单 ›
+    </view>
+
+  </view>
+</view>

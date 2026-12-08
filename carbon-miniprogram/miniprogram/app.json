@@ -1,0 +1,51 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/recycle/recycle",
+    "pages/exchange/exchange",
+    "pages/mine/mine",
+    "pages/station/station"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#16a34a",
+    "navigationBarTitleText": "碳迹",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#F7F6F2"
+  },
+  "tabBar": {
+    "color": "#8E9A93",
+    "selectedColor": "#16a34a",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "images/home.png",
+        "selectedIconPath": "images/home-active.png"
+      },
+      {
+        "pagePath": "pages/recycle/recycle",
+        "text": "回收",
+        "iconPath": "images/recycle.png",
+        "selectedIconPath": "images/recycle-active.png"
+      },
+      {
+        "pagePath": "pages/exchange/exchange",
+        "text": "兑换",
+        "iconPath": "images/gift.png",
+        "selectedIconPath": "images/gift-active.png"
+      },
+      {
+        "pagePath": "pages/mine/mine",
+        "text": "我的",
+        "iconPath": "images/mine.png",
+        "selectedIconPath": "images/mine-active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

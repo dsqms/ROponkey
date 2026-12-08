@@ -1,0 +1,14 @@
+{
+  "name": "tanji-server",
+  "version": "1.0.0",
+  "description": "碳迹 · 小程序后端（Node + MySQL）",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "init": "node init-db.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "mysql2": "^3.11.0"
+  }
+}

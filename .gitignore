@@ -8,3 +8,11 @@ credentials.json
 allowlist.json
 .DS_Store
 *.tsbuildinfo
+
+# 碳迹小程序（carbon-miniprogram）
+# 上面的 .env.* 会连 .env.example 一起忽略，这里开个例外，示例配置要能被克隆者看到
+!.env.example
+carbon-miniprogram/server/uploads/
+carbon-miniprogram/**/_preview_qr.png
+carbon-miniprogram/**/*_out.txt
+

@@ -1,6 +1,6 @@
 # 云染千纹 · 开源子集
 
-本仓库公开「云染千纹」平台中**可独立复用**的三部分内容：
+本仓库公开「云染千纹」平台中**可独立复用**的部分内容，另外也收录几个独立小项目：
 
 | 目录 | 内容 | 语言/形态 |
 |---|---|---|
@@ -8,6 +8,7 @@
 | [`portal-8445/`](portal-8445/) | **主站门户（8445）**：门户页 HTML 与美术字体资源 | 静态 HTML + woff2 字体 |
 | [`algorithms/`](algorithms/) | **渲染与版式算法**：扫描件 UV 重投影、三层构图合成、程序化纹样、版式求解/评分/闸门 | TypeScript |
 | [`art/`](art/) | **美术资源**：纹样背景图、摄影素材、开源字体（含许可证说明） | 图片 / 字体 |
+| [`carbon-miniprogram/`](carbon-miniprogram/) | **碳迹**：校园碳积分与旧物回收闭环小程序——旧物回收、回收点核验发分、积分兑换、商户核销 | 原生小程序 + Node/Express + MySQL |
 
 > 这些代码来自线上运行中的系统，经过裁剪以便独立阅读与复用；不包含业务数据、密钥与用户内容。
 
@@ -64,6 +65,20 @@ python3 -m http.server 8080 -d portal-8445
 ```
 
 `art/` 下为纹样背景、摄影素材与字体，字体许可见 [`art/NOTICE-fonts.md`](art/NOTICE-fonts.md)。
+
+### 4. 碳迹小程序
+
+```bash
+cd carbon-miniprogram/server
+cp .env.example .env            # 改成你自己的 MySQL 密码
+npm install
+node index.js                   # 首启自动建库 tanji、9 张表、5 条种子商品
+curl http://127.0.0.1:3000/health
+```
+
+后端起来后，用微信开发者工具导入 `carbon-miniprogram/` 目录即可运行（记得勾「不校验合法域名」）。
+完整说明、积分规则与已知限制见 [`carbon-miniprogram/README.md`](carbon-miniprogram/README.md)，
+接口清单见 [`carbon-miniprogram/docs/接口文档.md`](carbon-miniprogram/docs/接口文档.md)。
 
 ## 许可
 

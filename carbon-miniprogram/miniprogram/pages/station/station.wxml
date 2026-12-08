@@ -1,0 +1,198 @@
+<view class="page">
+
+  <view class="tab-switch">
+    <view class="ts-item {{tab === 'verify' ? 'on' : ''}}" data-tab="verify" bindtap="switchTab">核验回收</view>
+    <view class="ts-item {{tab === 'code' ? 'on' : ''}}" data-tab="code" bindtap="switchTab">核销券码</view>
+    <view class="ts-item {{tab === 'audit' ? 'on' : ''}}" data-tab="audit" bindtap="switchTab">
+      待审 <text wx:if="{{auditList.length > 0}}">({{auditList.length}})</text>
+    </view>
+    <view class="ts-item {{tab === 'goods' ? 'on' : ''}}" data-tab="goods" bindtap="switchTab">商品</view>
+  </view>
+
+  <!-- 回收核验 -->
+  <block wx:if="{{tab === 'verify'}}">
+    <view class="card">
+      <view class="card-title">回收点 · 核验回收单</view>
+      <view class="sub" style="margin-bottom:28rpx">
+        输入学生出示的 6 位单码，填写实称重量。务必使用回收点的秤。
+      </view>
+
+      <view class="field">
+        <view class="field-label">回收单码</view>
+        <view class="code-row">
+          <input class="field-input big-input" type="number" maxlength="6" value="{{rcCode}}" bindinput="onRcCode" placeholder="000000" />
+          <view class="scan-btn" data-type="recycle" bindtap="scanCode">扫码</view>
+        </view>
+      </view>
+
+      <view class="field">
+        <view class="field-label">实称重量（kg）</view>
+        <input class="field-input" type="digit" value="{{rcKg}}" bindinput="onRcKg" placeholder="例如 3.5" />
+      </view>
+
+      <button class="btn {{rcBusy ? 'disabled' : ''}}" bindtap="onVerifyRecycle">
+        {{rcBusy ? '核验中…' : '核验通过并发放积分'}}
+      </button>
+
+      <view wx:if="{{rcResult}}" class="result {{rcResult.ok ? 'r-ok' : 'r-err'}}">
+        <block wx:if="{{rcResult.ok}}">
+          <view class="r-title">核验通过</view>
+          <view>品类 {{rcResult.catName}} · 实称 {{rcResult.actualKg}}kg</view>
+          <view>发放 <text class="bold">{{rcResult.pts}}</text> 积分（{{rcResult.co2}} kgCO₂e）</view>
+        </block>
+        <block wx:else>
+          <view class="r-title">{{rcResult.msg}}</view>
+          <view class="hint">请联系运营人员在「待审」里处理</view>
+        </block>
+      </view>
+    </view>
+
+    <view class="card note-card">
+      <view class="note-title">核验要点</view>
+      <view class="note-li">① 实物与申报品类一致</view>
+      <view class="note-li">② 使用回收点的秤，不信自报</view>
+      <view class="note-li">③ 织物里不能混电池</view>
+      <view class="note-li">④ 超 20kg 的单请分批处理</view>
+    </view>
+  </block>
+
+  <!-- 核销 -->
+  <block wx:if="{{tab === 'code'}}">
+    <view class="card">
+      <view class="card-title">商户 · 核销兑换码</view>
+      <view class="sub" style="margin-bottom:28rpx">
+        收银时输入学生出示的 8 位兑换码，一键核销。
+      </view>
+
+      <view class="field">
+        <view class="field-label">兑换码</view>
+        <view class="code-row">
+          <input class="field-input big-input" maxlength="8" value="{{vCode}}" bindinput="onVCode" placeholder="00000000" />
+          <view class="scan-btn" data-type="code" bindtap="scanCode">扫码</view>
+        </view>
+      </view>
+
+      <button class="btn {{vBusy ? 'disabled' : ''}}" bindtap="onVerifyCode">
+        {{vBusy ? '核销中…' : '核销'}}
+      </button>
+
+      <view wx:if="{{vResult}}" class="result {{vResult.ok ? 'r-ok' : 'r-err'}}">
+        <block wx:if="{{vResult.ok}}">
+          <view class="r-title">核销成功</view>
+          <view>{{vResult.name}}</view>
+          <view>消耗 {{vResult.points}} 积分 · 抵扣约 {{vResult.yuan}} 元</view>
+        </block>
+        <block wx:else>
+          <view class="r-title">{{vResult.msg}}</view>
+          <view wx:if="{{vResult.detail}}" class="hint">{{vResult.detail}}</view>
+        </block>
+      </view>
+    </view>
+  </block>
+
+  <!-- 待审 -->
+  <block wx:if="{{tab === 'audit'}}">
+    <view class="card">
+      <view class="card-title">待审回收单</view>
+      <view class="sub" style="margin-bottom:8rpx">
+        超 10kg 或超阈值的单据需人工确认实物后放行。
+      </view>
+    </view>
+
+    <view wx:if="{{auditList.length === 0}}" class="card empty">
+      没有待审单据
+    </view>
+
+    <view class="card audit-card" wx:for="{{auditList}}" wx:key="id">
+      <view class="audit-head">
+        <view class="audit-photo" data-url="{{item.photo}}" bindtap="previewAuditPhoto">
+          {{item.photo ? '查看' : '无图'}}
+        </view>
+        <view class="audit-info">
+          <view class="t1">{{item.catName}} · {{item.declaredKg}}kg</view>
+          <view class="t2">单码 {{item.code}} · 预计 {{item.pts}} 积分</view>
+          <view class="tag tg-wait" style="margin-top:8rpx">{{item.reason}}</view>
+        </view>
+      </view>
+      <view class="audit-actions">
+        <view class="act-btn act-ok" data-item="{{item}}" bindtap="onApprove">通过并发分</view>
+        <view class="act-btn act-no" data-item="{{item}}" bindtap="onReject">驳回</view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 商品管理（goods 表） -->
+  <block wx:if="{{tab === 'goods'}}">
+    <view wx:if="{{goodsDenied}}" class="card empty">{{goodsDenied}}</view>
+
+    <view class="card">
+      <view class="card-title">商品管理</view>
+      <view class="sub" style="margin-bottom:8rpx">改积分 / 库存后点保存；下架后学生端不可见。</view>
+    </view>
+
+    <view class="card goods-edit" wx:for="{{goodsList}}" wx:key="id">
+      <view class="g-row1">
+        <text class="g-name">{{item.icon}} {{item.name}}</text>
+        <text class="tag {{item.offline ? 'tg-no' : 'tg-ok'}}">{{item.offline ? '已下架' : '在售'}}</text>
+      </view>
+      <view class="g-row2">
+        <view class="g-f">
+          <text class="hint">积分</text>
+          <input class="field-input g-in" type="number" value="{{item.points}}" data-id="{{item.id}}" data-field="points" bindinput="onGoodsField" />
+        </view>
+        <view class="g-f">
+          <text class="hint">库存</text>
+          <input class="field-input g-in" type="number" value="{{item.stock}}" data-id="{{item.id}}" data-field="stock" bindinput="onGoodsField" />
+        </view>
+        <view class="btn small" data-id="{{item.id}}" bindtap="saveGoods">保存</view>
+      </view>
+      <view class="g-row3">
+        <text class="link" data-id="{{item.id}}" bindtap="toggleOffline">{{item.offline ? '重新上架' : '下架'}}</text>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">新增商品</view>
+      <view class="field">
+        <view class="field-label">名称</view>
+        <input class="field-input" value="{{newGoods.name}}" data-field="name" bindinput="onNewGoods" placeholder="例如：图书馆咖啡 8 折券" maxlength="30" />
+      </view>
+      <view class="field">
+        <view class="field-label">类型</view>
+        <picker range="{{goodsTypes}}" value="{{newGoods.typeIndex}}" bindchange="onNewType">
+          <view class="field-input picker-in">{{goodsTypes[newGoods.typeIndex]}} ▾</view>
+        </picker>
+      </view>
+      <view class="g-row2">
+        <view class="g-f">
+          <view class="field-label">所需积分</view>
+          <input class="field-input" type="number" value="{{newGoods.points}}" data-field="points" bindinput="onNewGoods" placeholder="500" />
+        </view>
+        <view class="g-f">
+          <view class="field-label">库存</view>
+          <input class="field-input" type="number" value="{{newGoods.stock}}" data-field="stock" bindinput="onNewGoods" placeholder="20" />
+        </view>
+      </view>
+      <view class="field">
+        <view class="field-label">图标（一个 emoji）</view>
+        <input class="field-input" value="{{newGoods.icon}}" data-field="icon" bindinput="onNewGoods" placeholder="🎁" maxlength="4" />
+      </view>
+      <view class="field">
+        <view class="field-label">说明</view>
+        <input class="field-input" value="{{newGoods.desc}}" data-field="desc" bindinput="onNewGoods" placeholder="使用地点 / 限制" maxlength="60" />
+      </view>
+      <button class="btn" bindtap="addGoods">上架</button>
+    </view>
+  </block>
+
+  <!-- KPI -->
+  <view class="card kpi-card" wx:if="{{kpi}}">
+    <view class="note-title">本账号数据概览</view>
+    <view class="kpi-line">
+      <text class="hint">累计兑换率</text>
+      <text class="kpi-val" style="color:{{kpi.rateOk ? '#16a34a' : '#E24B4A'}}">{{kpi.rate}}%</text>
+    </view>
+    <view class="hint">目标 ≥ 60%。低于 30% 说明积分在空转，需加大出口。</view>
+  </view>
+
+</view>

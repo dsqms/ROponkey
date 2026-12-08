@@ -1,0 +1,213 @@
+.tab-switch {
+  display: flex;
+  background: #EDEAE1;
+  border-radius: 18rpx;
+  padding: 6rpx;
+  margin-bottom: 20rpx;
+}
+.ts-item {
+  flex: 1;
+  text-align: center;
+  height: 68rpx;
+  line-height: 68rpx;
+  font-size: 26rpx;
+  color: #5F6B64;
+  border-radius: 14rpx;
+}
+.ts-item.on {
+  background: #FFFFFF;
+  color: var(--brand-ink);
+  font-weight: 600;
+}
+
+.card-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  margin-bottom: 8rpx;
+}
+
+.code-row {
+  display: flex;
+  align-items: center;
+}
+.code-row .field-input {
+  flex: 1;
+}
+.big-input {
+  height: 108rpx;
+  font-size: 40rpx;
+  letter-spacing: 6rpx;
+  text-align: center;
+  font-weight: 600;
+}
+.scan-btn {
+  margin-left: 16rpx;
+  height: 108rpx;
+  line-height: 108rpx;
+  padding: 0 32rpx;
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+  font-size: 26rpx;
+  border-radius: 16rpx;
+  font-weight: 500;
+}
+
+.result {
+  margin-top: 28rpx;
+  border-radius: 16rpx;
+  padding: 28rpx;
+  font-size: 26rpx;
+  line-height: 1.9;
+}
+.r-ok {
+  background: var(--brand-soft);
+  border: 1rpx solid var(--brand-line);
+  color: var(--brand-ink);
+}
+.r-err {
+  background: #FCEBEB;
+  border: 1rpx solid #F09595;
+  color: #A32D2D;
+}
+.r-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  margin-bottom: 8rpx;
+}
+.bold {
+  font-weight: 600;
+  font-size: 32rpx;
+}
+
+.note-card {
+  background: #FCFBF8;
+}
+.note-title {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #5F6B64;
+  margin-bottom: 14rpx;
+}
+.note-li {
+  font-size: 24rpx;
+  color: #8E9A93;
+  line-height: 2;
+}
+
+.kpi-card {
+  margin-top: 20rpx;
+}
+.kpi-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8rpx;
+}
+.kpi-val {
+  font-size: 44rpx;
+  font-weight: 600;
+}
+
+/* 待审 */
+.audit-card {
+  padding: 28rpx;
+  margin-top: 20rpx;
+}
+.audit-head {
+  display: flex;
+  align-items: flex-start;
+}
+.audit-photo {
+  width: 108rpx;
+  height: 108rpx;
+  border-radius: 14rpx;
+  background: #EDEAE1;
+  color: #8E9A93;
+  font-size: 22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 22rpx;
+  flex-shrink: 0;
+}
+.audit-info {
+  flex: 1;
+  min-width: 0;
+}
+.audit-info .t1 {
+  font-size: 28rpx;
+  font-weight: 500;
+}
+.audit-info .t2 {
+  font-size: 22rpx;
+  color: #8E9A93;
+  margin-top: 4rpx;
+}
+.audit-actions {
+  display: flex;
+  margin-top: 24rpx;
+}
+.act-btn {
+  flex: 1;
+  height: 74rpx;
+  line-height: 74rpx;
+  text-align: center;
+  border-radius: 14rpx;
+  font-size: 26rpx;
+  font-weight: 500;
+}
+.act-ok {
+  background: var(--brand);
+  color: #FFFFFF;
+  margin-right: 16rpx;
+}
+.act-no {
+  background: #FCEBEB;
+  color: #A32D2D;
+}
+
+/* ---------- 商品管理 ---------- */
+.goods-edit .g-row1 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.g-name {
+  font-size: 29rpx;
+  font-weight: 500;
+  color: #1F2A24;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  margin-right: 16rpx;
+}
+.g-row2 {
+  display: flex;
+  align-items: flex-end;
+  margin-top: 16rpx;
+}
+.g-f {
+  flex: 1;
+  margin-right: 16rpx;
+  min-width: 0;
+}
+.g-f .field-input { margin-top: 6rpx; }
+.g-in {
+  height: 72rpx;
+  padding: 0 16rpx;
+  font-size: 28rpx;
+}
+.g-row3 {
+  margin-top: 16rpx;
+  text-align: right;
+}
+.link {
+  font-size: 24rpx;
+  color: #BA7517;
+}
+.picker-in {
+  display: flex;
+  align-items: center;
+  color: #1F2A24;
+}

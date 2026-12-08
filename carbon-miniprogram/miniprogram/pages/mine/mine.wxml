@@ -1,0 +1,73 @@
+<view class="page">
+
+  <!-- 用户资料：头像 + 昵称（存 users 表） -->
+  <view class="card profile">
+    <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+      <image wx:if="{{avatarUrl}}" class="p-avatar" src="{{avatarUrl}}" mode="aspectFill" />
+      <view wx:else class="p-avatar p-avatar-ph">{{nickname ? nickname[0] : '同'}}</view>
+    </button>
+    <view class="p-main">
+      <input class="p-nick" type="nickname" value="{{nicknameInput}}" bindinput="onNickInput"
+             maxlength="12" placeholder="点击设置昵称" placeholder-class="p-ph" />
+      <view class="p-openid" bindtap="copyOpenid">openid {{openid}}</view>
+    </view>
+    <view class="btn small {{savingProfile ? 'disabled' : ''}}" bindtap="saveProfile">{{savingProfile ? '保存中…' : '保存'}}</view>
+  </view>
+
+  <view class="wallet">
+    <view class="eyebrow">我的碳积分</view>
+    <view class="wallet-points">{{balance}}<text class="unit">积分</text></view>
+    <view class="sub">约可抵 {{balance / 100}} 元</view>
+    <view class="wallet-meta">
+      <view class="m"><view class="k">累计获得</view><view class="v">{{totalIn}}</view></view>
+      <view class="m"><view class="k">累计消耗</view><view class="v">{{totalOut}}</view></view>
+      <view class="m"><view class="k">累计减排</view><view class="v">{{co2}} kg</view></view>
+    </view>
+  </view>
+
+  <view class="tab-switch">
+    <view class="ts-item {{tab === 'ledger' ? 'on' : ''}}" data-tab="ledger" bindtap="switchTab">积分流水</view>
+    <view class="ts-item {{tab === 'codes' ? 'on' : ''}}" data-tab="codes" bindtap="switchTab">我的兑换码</view>
+  </view>
+
+  <!-- 流水 -->
+  <view class="card" wx:if="{{tab === 'ledger'}}">
+    <block wx:if="{{ledger.length > 0}}">
+      <view class="row" wx:for="{{ledger}}" wx:key="index">
+        <view class="dot {{item.type === 'in' ? 'dot-in' : 'dot-out'}}"></view>
+        <view class="row-main">
+          <view class="t1">{{item.title}}</view>
+          <view class="t2">{{item.time}}</view>
+        </view>
+        <view class="row-val {{item.type === 'in' ? 'val-in' : 'val-out'}}">
+          {{item.type === 'in' ? '+' : '−'}}{{item.amount}}
+        </view>
+      </view>
+    </block>
+    <view wx:else class="empty">{{loading ? '加载中…' : '还没有积分记录'}}</view>
+  </view>
+
+  <!-- 兑换码 -->
+  <block wx:if="{{tab === 'codes'}}">
+    <block wx:if="{{orders.length > 0}}">
+      <view class="card code-card" wx:for="{{orders}}" wx:key="code">
+        <view class="hint">{{item.name}}</view>
+        <view class="code-badge {{item.status === 'used' ? 'used' : ''}}" data-code="{{item.code}}" bindtap="copyCode">
+          {{item.code}}
+        </view>
+        <view class="sub">消耗 {{item.points}} 积分</view>
+        <view class="tag {{item.status === 'used' ? 'tg-info' : 'tg-ok'}}" style="margin-top:12rpx">
+          {{item.status === 'used' ? '已于 ' + item.usedAt + ' 核销' : '未使用 · 到店出示'}}
+        </view>
+      </view>
+    </block>
+    <view wx:else class="card empty">{{loading ? '加载中…' : '还没有兑换记录'}}</view>
+  </block>
+
+  <!-- 员工入口 -->
+  <view class="staff-entry" bindtap="goStation">
+    <text>我是回收点 / 商户工作人员</text>
+    <text class="arrow">›</text>
+  </view>
+
+</view>

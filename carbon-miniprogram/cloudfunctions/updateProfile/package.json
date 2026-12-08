@@ -1,0 +1,9 @@
+{
+  "name": "tanji-update-profile",
+  "version": "1.0.0",
+  "description": "碳迹云函数 · updateProfile（昵称 / 头像）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
